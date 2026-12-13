@@ -1363,7 +1363,8 @@
   // Переключатель вариантов
   function setVariant(v) {
     variant = v;
-    history.replaceState(null, '', `#v${v}`);
+    // Номер варианта в адресе — для ссылок. Во встроенном просмотре (iframe srcdoc) браузер это запрещает, тогда пропускаем
+    try { history.replaceState(null, '', `#v${v}`); } catch { /* адрес не меняем */ }
     $$('[data-variant]').forEach(b => {
       const on = +b.dataset.variant === v;
       b.classList.toggle('is-active', on);
