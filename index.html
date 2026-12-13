@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWork — шаблон страницы</title>
+<style>
+  :root {
+    --text: #333333;
+    --text-2: #5e6570;
+    --muted: #8c9199;
+    --blue: #336fee;
+    --blue-hover: #2257d6;
+    --yellow: #ffdd2d;
+    --yellow-hover: #fcc521;
+    --bg-2: #f2f3f5;
+    --bg-2-hover: #e7e9ed;
+    --border: #e3e5e8;
+    --red: #f52222;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Tinkoff Sans", "TT Hoves", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px; line-height: 20px; color: var(--text); background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, h4, p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; } }
+
+  /* ---------- Шапка ---------- */
+  .topbar { height: 56px; background: #2b2b2b; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
+  .user { display: flex; align-items: center; gap: 12px; }
+  .user__text { text-align: right; line-height: 15px; }
+  .user__name { font-size: 13px; font-weight: 500; }
+  .user__status { font-size: 13px; color: #a57be0; }
+  .user__status.is-online { color: #4fd675; }
+  .user__power { width: 28px; height: 28px; border-radius: 50%; background: #8b5cc4; display: grid; place-items: center; color: #e6d9f7; transition: background .15s; }
+  .user__power.is-online { background: #1db64a; color: #dff7e6; }
+
+  /* ---------- Навигация под шапкой ---------- */
+  .crumbs { position: relative; z-index: 2; height: 46px; display: flex; align-items: stretch; gap: 8px; padding: 0 10px; background: #fff; box-shadow: 0 6px 28px rgba(0, 0, 0, .06); }
+  .crumbs__icon { width: 32px; display: grid; place-items: center; color: #9a9ea5; }
+  .crumbs__icon:hover { color: var(--text); }
+  .crumbs__tab { display: flex; align-items: center; padding: 0 2px; margin-left: 6px; font-size: 13px; position: relative; }
+  .crumbs__tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #8a8f96; }
+
+  /* ---------- Двухколоночная раскладка ---------- */
+  .layout { display: flex; min-height: calc(100vh - 102px); }
+  .main { flex: 1 1 auto; min-width: 480px; padding: 24px 24px 56px; border-right: 1px solid var(--border); }
+  .side { flex: 0 0 575px; width: 575px; padding: 24px; position: sticky; top: 0; align-self: flex-start; max-height: 100vh; overflow-y: auto; }
+
+  .link { color: var(--blue); font-size: 15px; line-height: 20px; transition: color .15s; }
+  .link:hover { color: var(--blue-hover); }
+
+  /* ---------- Карточка компании ---------- */
+  .company__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .company__name { font-size: 20px; line-height: 28px; font-weight: 700; }
+  .company__head .link { font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { height: 24px; padding: 0 8px; border-radius: 12px; background: var(--bg-2); font-size: 13px; line-height: 24px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .chip--yellow { background: #fdf2c6; }
+  .chip--green { background: #daf1dd; }
+  .chip--action { color: var(--blue); border-radius: 6px; transition: background .15s; }
+  .chip--action:hover { background: var(--bg-2-hover); }
+
+  .search { position: relative; margin-top: 23px; }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #8c9199; pointer-events: none; }
+  .search input { width: 100%; height: 42px; border: 1px solid transparent; border-radius: 8px; background: var(--bg-2); padding: 0 14px 0 42px; font: inherit; font-size: 13px; color: var(--text); outline: none; transition: background .15s, border-color .15s; }
+  .search input::placeholder { color: var(--text-2); }
+  .search input:hover { background: var(--bg-2-hover); }
+  .search input:focus { background: #fff; border-color: var(--blue); }
+
+  .tabs { display: flex; gap: 24px; margin-top: 14px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .tab { position: relative; padding: 8px 0 13px; font-size: 15px; color: var(--text-2); white-space: nowrap; transition: color .15s; }
+  .tab:hover { color: var(--text); }
+  .tab.is-active { color: var(--text); }
+  .tab.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--yellow); }
+
+  .pane { padding-top: 25px; }
+  .stub { padding: 64px 0; max-width: 420px; }
+  .stub__title { font-size: 17px; line-height: 24px; font-weight: 600; }
+  .stub__text { margin-top: 6px; color: var(--text-2); }
+
+  /* Проектная команда в правой панели */
+  .team { display: grid; gap: 4px; }
+  .member { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .member__ava { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-2); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .member__role { color: var(--muted); font-size: 13px; }
+  .member__you { color: var(--muted); font-weight: 400; }
+
+  /* ---------- Блок файлов (левая колонка) ---------- */
+  .doc__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-right: 15px; }
+  .doc__title { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .doc__files { display: grid; gap: 8px; margin: 16px 0 0 -8px; }
+  .frow { display: grid; grid-template-columns: 40px 230px minmax(0, 1fr) 150px; column-gap: 16px; align-items: center; width: 100%; padding: 8px 15px 8px 8px; border-radius: 12px; text-align: left; transition: background .15s; }
+  .frow:hover, .frow.is-active { background: var(--bg-2); }
+  .frow:focus-visible { outline-offset: 0; }
+  .frow__icon { width: 40px; height: 40px; border-radius: 8px; background: var(--bg-2); display: grid; place-items: center; transition: background .15s; }
+  .frow:hover .frow__icon, .frow.is-active .frow__icon { background: #fff; }
+  .frow__col { min-width: 0; display: flex; flex-direction: column; }
+  .frow__title { font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .frow__sub { font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 88px 0 72px; text-align: center; }
+  .empty__icon { width: 62px; height: 62px; border-radius: 50%; background: var(--bg-2); display: grid; place-items: center; color: #6b7179; }
+  .empty__text { font-size: 15px; color: var(--muted); }
+
+  /* ---------- Поля ---------- */
+  .field { position: relative; height: 42px; border-radius: 8px; background: var(--bg-2); border: 1px solid transparent; transition: background .15s, border-color .15s; }
+  .field:hover { background: var(--bg-2-hover); }
+  .field__label { position: absolute; left: 11px; top: 10px; font-size: 14px; line-height: 20px; color: var(--text-2); pointer-events: none; transition: top .15s, font-size .15s, line-height .15s; }
+
+  /* ---------- Кнопки ---------- */
+  .btn { position: relative; height: 42px; padding: 0 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; white-space: nowrap; transition: background .15s, color .15s; }
+  .btn--primary { background: var(--yellow); color: var(--text); }
+  .btn--primary:hover { background: var(--yellow-hover); }
+  .btn--secondary { background: var(--bg-2); color: var(--blue); }
+  .btn--secondary:hover { background: var(--bg-2-hover); color: var(--blue-hover); }
+  .btn.is-loading { color: transparent; pointer-events: none; }
+  .btn.is-loading::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); border-right-color: transparent; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Правая панель ---------- */
+  .panel { opacity: 0; visibility: hidden; transform: translateX(24px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+  .panel.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .2s; }
+  .panel__head { display: flex; border-bottom: 1px solid var(--border); }
+  .panel__tab { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 2px 13px 0; font-size: 15px; line-height: 20px; }
+  .panel__tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--yellow); }
+  .panel__close { width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; color: var(--text); transition: background .15s; }
+  .panel__close:hover { background: var(--bg-2); }
+  .panel__body { margin-top: 20px; }
+  .panel__foot { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 28px; }
+  .panel__foot:empty { display: none; }
+
+  /* Зона загрузки */
+  .drop { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 170px; padding: 24px; border-radius: 8px; background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3e%3crect width='100%25' height='100%25' fill='none' rx='8' ry='8' stroke='%236f97f0' stroke-width='2' stroke-dasharray='5%2c5'/%3e%3c/svg%3e"); color: var(--text-2); font-size: 15px; line-height: 20px; cursor: pointer; transition: background-color .15s; }
+  .drop:hover, .drop.is-drag { background-color: #f5f8fe; }
+  .drop:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .drop.is-error { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3e%3crect width='100%25' height='100%25' fill='none' rx='8' ry='8' stroke='%23f52222' stroke-width='2' stroke-dasharray='5%2c5'/%3e%3c/svg%3e"); }
+  .drop__link { color: var(--blue); }
+  .drop:hover .drop__link { color: var(--blue-hover); }
+  .drop__hint { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .drop__hint.is-error { color: var(--red); }
+
+  /* Карточки файлов в панели загрузки */
+  .fcards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-bottom: 32px; }
+  .fcards:empty { display: none; }
+  .fcard__row { display: flex; gap: 12px; }
+  .fcard__file { position: relative; flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #dcdfe3; border-radius: 8px; background: #fff; text-align: left; overflow: hidden; transition: border-color .15s; }
+  .fcard__file:hover { border-color: #c2c6cc; }
+  .fcard__icon { flex: none; display: flex; margin-right: 4px; }
+  .fcard__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .fcard__size { flex: none; font-size: 15px; color: var(--muted); }
+  .fcard__chev { flex: none; margin-left: auto; display: flex; color: var(--text-2); transform: rotate(-90deg); transition: transform .15s; }
+  .fcard.is-expanded .fcard__chev { transform: none; }
+  .fcard__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; display: none; }
+  .fcard__bar i { display: block; height: 100%; background: var(--blue); transition: width .12s linear; }
+  .fcard.is-loading .fcard__bar { display: block; }
+  .fcard__del { flex: none; width: 44px; height: 44px; border-radius: 8px; background: var(--bg-2); color: var(--blue); display: grid; place-items: center; transition: background .15s, color .15s; }
+  .fcard__del:hover { background: var(--bg-2-hover); color: var(--blue-hover); }
+  .fcard__del:disabled { opacity: .4; pointer-events: none; }
+  .fcard__meta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+
+  /* Выпадающие списки */
+  .select { position: relative; }
+  .field--select { display: block; width: 100%; height: 44px; text-align: left; cursor: pointer; }
+  .field--select .field__label { top: 11px; }
+  .field--select.is-filled .field__label { top: 5px; font-size: 11px; line-height: 14px; }
+  .select__value { position: absolute; left: 11px; right: 40px; top: 19px; font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .select__chev { position: absolute; right: 12px; top: 50%; display: flex; color: var(--text-2); transform: translateY(-50%); transition: transform .15s, opacity .15s; }
+  .field--select.is-filled .select__chev { opacity: 0; }
+  .field--select:hover .select__chev, .field--select:focus-visible .select__chev, .select.is-open .select__chev { opacity: 1; }
+  .select.is-open .select__chev { transform: translateY(-50%) rotate(180deg); }
+  .select.is-open .field--select { background: #fff; border-color: var(--blue); }
+  .field--select:disabled { cursor: default; pointer-events: none; }
+  .select__menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; max-height: 264px; overflow: auto; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 8px 32px rgba(0, 0, 0, .16); }
+  .select__opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 8px; text-align: left; }
+  .select__opt:hover, .select__opt:focus-visible { background: var(--bg-2); outline: none; }
+  .select__opt.is-muted { color: var(--muted); }
+  .select__opt svg { flex: none; color: var(--text); }
+
+  /* ---------- Просмотр файла ---------- */
+  .viewer { position: relative; height: calc(100vh - 110px); min-height: 360px; border-radius: 16px; background: var(--bg-2); overflow: hidden; }
+  .viewer__scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
+  .viewer__scroll.is-zoomed { cursor: grab; }
+  .viewer__scroll.is-dragging { cursor: grabbing; user-select: none; }
+  .viewer__stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: max-content; min-width: 100%; min-height: 100%; padding: 16px; }
+  .vpage { position: relative; flex: none; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+  .vpage__inner { position: absolute; left: 50%; top: 50%; }
+  .vpage__inner img, .vpage__inner canvas { display: block; width: 100%; height: 100%; }
+  .viewer__loading, .viewer__empty { position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--text-2); }
+  .viewer[data-mode="loading"] .viewer__loading, .viewer[data-mode="empty"] .viewer__empty { display: grid; }
+  .viewer__loading::before { content: ""; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #c5c9cf; border-right-color: transparent; animation: spin .7s linear infinite; }
+  .viewer__empty svg { width: 44px; height: 52px; }
+  .viewer__empty .btn { justify-self: center; background: #fff; }
+  .viewer__bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .viewer__bar > * { pointer-events: auto; }
+  .viewer__tools { position: absolute; left: 50%; bottom: 0; display: flex; align-items: center; gap: 6px; transform: translateX(-50%); }
+  .viewer:not([data-mode="ready"]) .vtool { display: none; }
+  .vbtn { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(66, 70, 76, .88); color: #fff; transition: background .15s; }
+  .vbtn:hover { background: rgba(40, 43, 48, .95); }
+  .vzoom { display: flex; align-items: center; height: 32px; padding: 0 4px; border-radius: 16px; background: rgba(66, 70, 76, .88); color: #fff; }
+  .vzoom button { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
+  .vzoom button:hover { background: rgba(255, 255, 255, .12); }
+  .vzoom input { -webkit-appearance: none; appearance: none; width: 88px; height: 16px; margin: 0 6px; background: transparent; cursor: pointer; --p: 0%; }
+  .vzoom input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .vzoom input::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--yellow) var(--p), #fff var(--p)); }
+  .vzoom input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border: 0; border-radius: 50%; background: var(--yellow); }
+  .vzoom input::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+  .vzoom input::-moz-range-progress { height: 2px; background: var(--yellow); }
+  .vzoom input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--yellow); }
+  .viewer__page { margin-left: auto; padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .85); font-size: 12px; line-height: 16px; color: var(--text-2); }
+  .viewer__download { margin-left: 8px; }
+  .viewer__page[hidden] + .viewer__download { margin-left: auto; }
+
+  /* ---------- Всплывающее уведомление ---------- */
+  .toast { position: fixed; left: 50%; bottom: 24px; z-index: 300; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #333; color: #fff; font-size: 14px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Узкие экраны: колонки встают друг под друга ---------- */
+  @media (max-width: 1100px) {
+    .layout { flex-direction: column; }
+    .main { min-width: 0; border-right: 0; border-bottom: 1px solid var(--border); }
+    .side { position: static; width: 100%; flex: none; max-height: none; }
+  }
+  @media (max-width: 640px) {
+    .user__text { display: none; }
+    .main { padding: 20px 16px 40px; }
+    .side { padding: 20px 16px; }
+    .doc__head { padding-right: 0; }
+    .frow { grid-template-columns: 40px minmax(0, 1fr); row-gap: 6px; }
+    .frow__col + .frow__col { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<!--
+  ШАБЛОН СТРАНИЦЫ TWork
+  • Шапка, карточка компании, вкладки и две колонки уже готовы.
+  • Контент вкладки кладётся в нужный блок <section data-pane="...">.
+  • Правая колонка пустая. Готовые кусочки, которые можно подключить одной кнопкой:
+      data-upload          — открывает панель «Загрузка файлов»
+      data-open-team       — открывает «Проектную команду»
+    Просмотр файла включается сам, если на странице есть список <div id="fileList"> и загружен файл.
+-->
+
+<header class="topbar">
+  <a class="logo" href="#" aria-label="TWork">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="2" y="2" width="24" height="12" rx="4" fill="#fff"/>
+      <rect x="14" y="2" width="12" height="24" rx="4" fill="#fff"/>
+      <rect x="2" y="15" width="11" height="11" rx="4" fill="#ffdd2d"/>
+    </svg>
+    <span>TWork</span>
+  </a>
+  <div class="user">
+    <div class="user__text">
+      <div class="user__name">Алексей П.</div>
+      <div class="user__status" id="userStatus">Оффлайн</div>
+    </div>
+    <button class="user__power" id="powerBtn" type="button" aria-label="Сменить статус">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.4 3.8a5.5 5.5 0 1 0 7.2 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="Навигация">
+  <button class="crumbs__icon" type="button" aria-label="Главная">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 7.4 8 1.8l6.5 5.6V14a.5.5 0 0 1-.5.5h-3.8V10H5.8v4.5H2a.5.5 0 0 1-.5-.5z" fill="currentColor"/></svg>
+  </button>
+  <button class="crumbs__icon" type="button" id="crumbSearch" aria-label="Поиск">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.8"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <a class="crumbs__tab" href="#" aria-current="page">ООО РусАгро</a>
+</nav>
+
+<div class="layout">
+  <!-- Левая колонка: основной контент -->
+  <main class="main">
+    <!-- Карточка компании -->
+    <section class="company">
+      <div class="company__head">
+        <h1 class="company__name">ООО РУСАГРО</h1>
+        <button class="link" type="button" data-open-team>Проектная команда</button>
+      </div>
+      <div class="chips">
+        <span class="chip chip--yellow">Казань</span>
+        <span class="chip chip--green">ГП отличная</span>
+        <span class="chip">РКО: 6 лет</span>
+        <span class="chip">6 авто</span>
+        <span class="chip">26 100 500 ₽</span>
+        <button class="chip chip--action" type="button" data-copy="7704123456" data-copy-label="ID">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M11 2.5H3.5a1 1 0 0 0-1 1V11" stroke="currentColor" stroke-width="1.8"/></svg>ID
+        </button>
+        <button class="chip chip--action" type="button" data-toast="Карточка ГП откроется в новой вкладке">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9v4a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h4" stroke="currentColor" stroke-width="1.8"/><path d="M10 2h4v4M14 2 7.5 8.5" stroke="currentColor" stroke-width="1.8"/></svg>ГП
+        </button>
+        <button class="chip chip--action" type="button" data-copy="1655012345" data-copy-label="ИНН">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M11 2.5H3.5a1 1 0 0 0-1 1V11" stroke="currentColor" stroke-width="1.8"/></svg>ИНН
+        </button>
+      </div>
+
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="procSearch" placeholder="Поиск по процедурам" aria-label="Поиск по процедурам">
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="task">Задание</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="pfp">Информация по проекту (ПФП)</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="interview">Интервью</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="offer">Коммерческое предложение</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="policies">Учет полисов</button>
+      </div>
+    </section>
+
+    <!-- Содержимое вкладок. Каждая вкладка — свой блок, сюда добавляется контент проекта -->
+    <section class="pane" data-pane="task"></section>
+    <section class="pane" data-pane="pfp" hidden></section>
+    <section class="pane" data-pane="interview" hidden></section>
+    <section class="pane" data-pane="offer" hidden></section>
+    <section class="pane" data-pane="policies" hidden></section>
+  </main>
+
+  <!-- Правая колонка: боковая панель (пустая, пока её не откроют) -->
+  <aside class="side">
+    <div class="panel" id="panel" aria-hidden="true">
+      <div class="panel__head">
+        <div class="panel__tab">
+          <span id="panelTitle"></span>
+          <button class="panel__close" type="button" data-close-panel aria-label="Закрыть">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="panel__body" id="panelBody"></div>
+      <div class="panel__foot" id="panelFoot"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ---------- Утилиты ---------- */
+  const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const plural = (n, [one, few, many]) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
+  const fmtSize = b => b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} КБ` : `${(b / 1024 / 1024).toFixed(2).replace('.', ',')} МБ`;
+  const fmtStamp = d => `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  /* ---------- Уведомление ---------- */
+  const toastEl = $('#toast');
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2600);
+  }
+
+  /* ---------- Шапка: переключение статуса ---------- */
+  let online = false;
+  $('#powerBtn').addEventListener('click', () => {
+    online = !online;
+    const s = $('#userStatus');
+    s.textContent = online ? 'В сети' : 'Оффлайн';
+    s.classList.toggle('is-online', online);
+    $('#powerBtn').classList.toggle('is-online', online);
+    toast(online ? 'Статус: в сети' : 'Статус: оффлайн');
+  });
+
+  /* ---------- Карточка компании ---------- */
+  $('#crumbSearch').addEventListener('click', () => $('#procSearch').focus());
+  $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
+    navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
+    toast(`${b.dataset.copyLabel} скопирован: ${b.dataset.copy}`);
+  }));
+  $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+  /* ---------- Вкладки ---------- */
+  const tabs = $$('.tab');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => { x.classList.toggle('is-active', x === t); x.setAttribute('aria-selected', x === t); });
+    $$('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.tab; });
+  }));
+
+  /* ---------- Данные ---------- */
+  const USER_LOGIN = 'a.petrov';
+  let files = [];      // загруженные файлы
+  let uid = 0;
+
+  /* ---------- Правая панель ---------- */
+  const panel = $('#panel');
+  const panelTitle = $('#panelTitle'), panelBody = $('#panelBody'), panelFoot = $('#panelFoot');
+  const panelState = { mode: null, fileId: null, draft: [], uploading: false };
+  const MAX_SIZE = 50 * 1024 * 1024;
+  const HINT = 'Максимальный размер файла 50 MB';
+
+  function openPanel(mode, fileId = null) {
+    if (panelState.mode === mode && panelState.fileId === fileId) return;
+    const switching = panel.classList.contains('is-open');
+    discardDraft();
+    panelState.mode = mode;
+    panelState.fileId = fileId;
+    if (mode === 'upload') renderUploadPanel();
+    else if (mode === 'preview') renderPreviewPanel();
+    else renderTeamPanel();
+    if (switching) { panel.classList.remove('is-open'); void panel.offsetWidth; }
+    panel.classList.add('is-open');
+    panel.setAttribute('aria-hidden', 'false');
+    markActiveRow();
+  }
+  function markActiveRow() {
+    $$('.frow').forEach(r => r.classList.toggle('is-active', panelState.mode === 'preview' && +r.dataset.openFile === panelState.fileId));
+  }
+  function discardDraft() {
+    destroyViewer();
+    panelState.draft.forEach(f => clearInterval(f.timer));
+    panelState.draft = [];
+    panelState.uploading = false;
+  }
+  function renderTeamPanel() {
+    const team = [
+      ['АП', 'Алексей Петров', 'Лизинговый менеджер', true],
+      ['МК', 'Марина Котова', 'Клиентский менеджер'],
+      ['ИС', 'Игорь Смирнов', 'Андеррайтер'],
+      ['ОЛ', 'Ольга Лебедева', 'Юрист']
+    ];
+    panelTitle.textContent = 'Проектная команда';
+    panelBody.innerHTML = `<div class="team">${team.map(([i, n, r, you]) => `
+      <div class="member">
+        <span class="member__ava">${i}</span>
+        <span><div>${n}${you ? ' <span class="member__you">(ты)</span>' : ''}</div><div class="member__role">${r}</div></span>
+      </div>`).join('')}</div>`;
+    panelFoot.innerHTML = '';
+  }
+  function closePanel() {
+    discardDraft();
+    panelState.mode = null;
+    panelState.fileId = null;
+    panel.classList.remove('is-open');
+    panel.setAttribute('aria-hidden', 'true');
+    markActiveRow();
+  }
+
+  /* ---------- Форма «Загрузка файлов» ---------- */
+  const META = {
+    type: { label: 'Тип', options: ['Акт приемки-передачи', 'Универсальный передаточный документ', 'Счет-фактура', 'Товарная накладная', 'Товарно-транспортная накладная', 'Доверенность', 'Гарантийное письмо от продавца', 'Другой документ'] },
+    copy: { label: 'Экземпляр', options: ['Оригинал', 'Копия', 'Фотография', 'Документ ЭДО'] },
+    offer: { label: 'Коммерческое предложение', options: ['AAA0005656', 'AAA0005712', 'AAA0005748'], optional: true }
+  };
+  const COPY_LABEL = { 'Оригинал': 'Скан оригинала', 'Копия': 'Скан копии', 'Фотография': 'Фотография', 'Документ ЭДО': 'Документ ЭДО' };
+  const SVG = {
+    chevron: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    check: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    trash: '<svg width="20" height="22" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M2 5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 5V3.2c0-.66.54-1.2 1.2-1.2h3.6c.66 0 1.2.54 1.2 1.2V5" stroke="currentColor" stroke-width="2"/><path d="m4 5 1 14.1A1.5 1.5 0 0 0 6.5 20.5h7a1.5 1.5 0 0 0 1.5-1.4L16 5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    doc: id => `<svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><defs><linearGradient id="fg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f949b"/><stop offset="1" stop-color="#d9dcdf"/></linearGradient></defs><path d="M0 2a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z" fill="url(#fg${id})"/><path d="M10 0v4a2 2 0 0 0 2 2h4z" fill="#e4e6e9"/></svg>`
+  };
+  const extIcon = ext => {
+    const label = esc(ext.toUpperCase());
+    return `<svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
+      <path d="M3 2.5A2.5 2.5 0 0 1 5.5 0H14l7 7v16.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 23.5z" fill="#b3b7bd"/>
+      <path d="M14 0v4.5A2.5 2.5 0 0 0 16.5 7H21z" fill="#dcdfe2"/>
+      <rect x="0" y="14" width="18" height="8" rx="1.5" fill="#6b7179"/>
+      <text x="9" y="20.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="${label.length > 3 ? 5 : 6}" font-weight="700" fill="#fff">${label}</text>
+    </svg>`;
+  };
+
+  function renderUploadPanel() {
+    panelTitle.textContent = 'Загрузка файлов';
+    panelBody.innerHTML = `
+      <div class="fcards" id="panelFiles"></div>
+      <label class="drop" id="drop" aria-label="Загрузка файлов">
+        <input type="file" id="fileInput" class="sr-only" multiple>
+        <span><span class="drop__link">Выбери файлы</span> или перетяни их сюда</span>
+      </label>
+      <div class="drop__hint" id="dropHint">${HINT}</div>`;
+    panelFoot.innerHTML = `
+      <button class="btn btn--primary" type="button" id="uploadOk">Загрузить</button>
+      <button class="btn btn--secondary" type="button" data-close-panel>Отменить</button>`;
+    $('#uploadOk').addEventListener('click', commitUpload);
+    renderPanelFiles();
+
+    const drop = $('#drop'), input = $('#fileInput');
+    input.addEventListener('change', () => { addToDraft(input.files); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-drag'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-drag'); }));
+    drop.addEventListener('drop', e => addToDraft(e.dataTransfer.files));
+  }
+
+  function setDropError(msg) {
+    const drop = $('#drop'), hint = $('#dropHint');
+    if (!drop) return;
+    drop.classList.toggle('is-error', !!msg);
+    hint.classList.toggle('is-error', !!msg);
+    hint.textContent = msg || HINT;
+  }
+
+  function addToDraft(list) {
+    if (panelState.uploading) return;
+    const added = [];
+    [...list].forEach(f => {
+      if (f.size > MAX_SIZE) { toast(`«${f.name}» больше 50 MB`); return; }
+      const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase().slice(0, 4) : 'file';
+      added.push({
+        id: ++uid, name: f.name, size: f.size, ext, file: f, progress: 0, timer: null,
+        type: 'Другой документ', copy: 'Оригинал', offer: '', expanded: false
+      });
+    });
+    if (!added.length) return;
+    panelState.draft.forEach(f => { f.expanded = false; });
+    added[0].expanded = true;
+    panelState.draft.push(...added);
+    setDropError('');
+    renderPanelFiles();
+  }
+
+  function selectHtml(f, key) {
+    const { label, options, optional } = META[key];
+    const value = f[key];
+    const opts = (optional ? [['', 'Не выбрано']] : []).concat(options.map(o => [o, o]));
+    return `<div class="select" data-file="${f.id}" data-key="${key}">
+      <button type="button" class="field field--select${value ? ' is-filled' : ''}" data-select aria-haspopup="listbox" aria-expanded="false"${panelState.uploading ? ' disabled' : ''}>
+        <span class="field__label">${label}</span>
+        <span class="select__value">${esc(value)}</span>
+        <span class="select__chev">${SVG.chevron}</span>
+      </button>
+      <div class="select__menu" role="listbox" aria-label="${label}" hidden>
+        ${opts.map(([v, t]) => `<button type="button" role="option" class="select__opt${v ? '' : ' is-muted'}" data-value="${esc(v)}" aria-selected="${v === value}">${esc(t)}${v === value && v ? SVG.check : ''}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function fileRow(f) {
+    const loading = panelState.uploading && f.progress < 100;
+    return `<div class="fcard${f.expanded ? ' is-expanded' : ''}${loading ? ' is-loading' : ''}" data-file-id="${f.id}">
+      <div class="fcard__row">
+        <button type="button" class="fcard__file" data-toggle="${f.id}" aria-expanded="${f.expanded}" title="${esc(f.name)}">
+          <span class="fcard__icon">${SVG.doc(f.id)}</span>
+          <span class="fcard__name">${esc(f.name)}</span>
+          <span class="fcard__size">${loading ? `${Math.round(f.progress)}%` : fmtSize(f.size)}</span>
+          <span class="fcard__chev">${SVG.chevron}</span>
+          <span class="fcard__bar"><i style="width:${f.progress}%"></i></span>
+        </button>
+        <button type="button" class="fcard__del" data-del="${f.id}" aria-label="Удалить файл ${esc(f.name)}"${panelState.uploading ? ' disabled' : ''}>${SVG.trash}</button>
+      </div>
+      <div class="fcard__meta"${f.expanded ? '' : ' hidden'}>
+        ${selectHtml(f, 'type')}
+        ${selectHtml(f, 'copy')}
+        ${selectHtml(f, 'offer')}
+      </div>
+    </div>`;
+  }
+  function renderPanelFiles() {
+    const box = $('#panelFiles');
+    if (box) box.innerHTML = panelState.draft.map(fileRow).join('');
+  }
+  function updateFileRow(f) {
+    const row = panelBody.querySelector(`[data-file-id="${f.id}"]`);
+    if (!row) return;
+    if (f.progress >= 100) { row.outerHTML = fileRow(f); return; }
+    row.querySelector('.fcard__bar i').style.width = f.progress + '%';
+    row.querySelector('.fcard__size').textContent = `${Math.round(f.progress)}%`;
+  }
+
+  // Имитация загрузки: полоска прогресса, затем файлы попадают в список слева
+  function commitUpload() {
+    if (panelState.uploading) return;
+    const draft = panelState.draft;
+    if (!draft.length) { setDropError('Выбери хотя бы один файл'); return; }
+    const pending = draft.filter(f => f.progress < 100);
+    const finish = () => {
+      if (panelState.draft !== draft) return; // пока грузилось, нажали «Отменить»
+      const now = new Date();
+      const saved = draft.map(f => ({ ...f, timer: null, expanded: false, uploadedAt: now, user: USER_LOGIN }));
+      files = files.concat(saved);
+      renderFileList();
+      panelState.draft = [];
+      closePanel();
+      const n = saved.length;
+      toast(`Загружено: ${n} ${plural(n, ['файл', 'файла', 'файлов'])}`);
+    };
+    if (!pending.length) { finish(); return; }
+
+    panelState.uploading = true;
+    $('#uploadOk').classList.add('is-loading');
+    renderPanelFiles();
+    let left = pending.length;
+    pending.forEach(item => {
+      item.timer = setInterval(() => {
+        item.progress = Math.min(100, item.progress + 8 + Math.random() * 18);
+        updateFileRow(item);
+        if (item.progress >= 100) {
+          clearInterval(item.timer);
+          item.timer = null;
+          if (--left === 0) setTimeout(finish, 250);
+        }
+      }, 140);
+    });
+  }
+
+  /* Выпадающие списки */
+  function closeSelects(except) {
+    $$('.select.is-open').forEach(sel => {
+      if (sel === except) return;
+      sel.classList.remove('is-open');
+      sel.querySelector('.select__menu').hidden = true;
+      sel.querySelector('[data-select]').setAttribute('aria-expanded', 'false');
+    });
+  }
+  function toggleSelect(sel) {
+    const open = !sel.classList.contains('is-open');
+    closeSelects(sel);
+    sel.classList.toggle('is-open', open);
+    sel.querySelector('.select__menu').hidden = !open;
+    sel.querySelector('[data-select]').setAttribute('aria-expanded', String(open));
+    if (open) (sel.querySelector('[aria-selected="true"]') || sel.querySelector('.select__opt'))?.focus();
+  }
+  panelBody.addEventListener('keydown', e => {
+    const opt = e.target.closest('.select__opt');
+    if (!opt || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    (e.key === 'ArrowDown' ? opt.nextElementSibling : opt.previousElementSibling)?.focus();
+  });
+  document.addEventListener('mousedown', e => {
+    const open = $('.select.is-open');
+    if (open && !open.contains(e.target)) closeSelects();
+  });
+
+  panelBody.addEventListener('click', e => {
+    const findFile = id => panelState.draft.find(f => f.id === +id);
+
+    const selBtn = e.target.closest('[data-select]');
+    if (selBtn) { toggleSelect(selBtn.closest('.select')); return; }
+
+    const opt = e.target.closest('.select__opt');
+    if (opt) {
+      const sel = opt.closest('.select');
+      const f = findFile(sel.dataset.file);
+      if (f) f[sel.dataset.key] = opt.dataset.value;
+      renderPanelFiles();
+      panelBody.querySelector(`.select[data-file="${sel.dataset.file}"][data-key="${sel.dataset.key}"] [data-select]`)?.focus();
+      return;
+    }
+
+    const tgl = e.target.closest('[data-toggle]');
+    if (tgl) {
+      const f = findFile(tgl.dataset.toggle);
+      if (f) f.expanded = !f.expanded;
+      renderPanelFiles();
+      panelBody.querySelector(`[data-toggle="${tgl.dataset.toggle}"]`)?.focus();
+      return;
+    }
+
+    const del = e.target.closest('[data-del]');
+    if (del && !panelState.uploading) {
+      const i = panelState.draft.findIndex(f => f.id === +del.dataset.del);
+      if (i > -1) panelState.draft.splice(i, 1);
+      renderPanelFiles();
+    }
+  });
+
+  /* ---------- Список файлов слева ---------- */
+  function renderFileList() {
+    const box = $('#fileList');
+    if (!box) return; // списка файлов нет на странице — пропускаем
+    box.innerHTML = files.map(f => `
+      <button class="frow" type="button" data-open-file="${f.id}" aria-label="Просмотр файла ${esc(f.name)}">
+        <span class="frow__icon">${extIcon(f.ext)}</span>
+        <span class="frow__col">
+          <span class="frow__title">${esc(f.type)}</span>
+          <span class="frow__sub">${esc(COPY_LABEL[f.copy] || f.copy)}</span>
+        </span>
+        <span class="frow__col">
+          <span class="frow__title" title="${esc(f.name)}">${esc(f.name)}</span>
+          <span class="frow__sub">${esc([fmtSize(f.size), f.offer].filter(Boolean).join(', '))}</span>
+        </span>
+        <span class="frow__col">
+          <span class="frow__title">${fmtStamp(f.uploadedAt)}</span>
+          <span class="frow__sub">${esc(f.user)}</span>
+        </span>
+      </button>`).join('');
+    box.hidden = !files.length;
+    if ($('#emptyState')) $('#emptyState').hidden = !!files.length;
+    markActiveRow();
+  }
+
+  /* ---------- Просмотр файла ---------- */
+  const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+  const objectUrls = new WeakMap();
+  const urlFor = file => {
+    if (!objectUrls.has(file)) objectUrls.set(file, URL.createObjectURL(file));
+    return objectUrls.get(file);
+  };
+  let pdfjsPromise = null;
+  function loadScript(src, timeout = 20000) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      const timer = setTimeout(() => { el.remove(); reject(new Error(`Таймаут загрузки ${src}`)); }, timeout);
+      el.onload = () => { clearTimeout(timer); resolve(); };
+      el.onerror = () => { clearTimeout(timer); el.remove(); reject(new Error(`Не загрузился ${src}`)); };
+      document.head.appendChild(el);
+    });
+  }
+  // pdf.js и его воркер грузим обычными скриптами — так работает даже там, где Web Worker заблокирован
+  function loadPdfJs() {
+    if (window.pdfjsLib && window.pdfjsWorker) return Promise.resolve(window.pdfjsLib);
+    if (!pdfjsPromise) {
+      pdfjsPromise = (window.pdfjsLib ? Promise.resolve() : loadScript(PDFJS_CDN + 'pdf.min.js'))
+        .then(() => (window.pdfjsWorker ? null : loadScript(PDFJS_CDN + 'pdf.worker.min.js')))
+        .then(() => {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN + 'pdf.worker.min.js';
+          return window.pdfjsLib;
+        })
+        .catch(err => { pdfjsPromise = null; throw err; });
+    }
+    return pdfjsPromise;
+  }
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Изображение не открылось'));
+      img.src = src;
+    });
+  }
+  function readAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+  function readAsArrayBuffer(file) {
+    if (file.arrayBuffer) return file.arrayBuffer();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  const VICONS = {
+    rotate: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="6.5" y="7" width="8.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 10V6.5A3 3 0 0 1 6 3.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m8.5 1.5 2 2-2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    minus: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    plus: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    fit: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m15.5 2.5-5 5M10.5 3.5v4h4M2.5 15.5l5-5M7.5 14.5v-4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    download: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5v8M5.5 7.5 9 11l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11.5v2.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  };
+
+  let viewer = null;
+  function destroyViewer() { viewer?.destroy(); viewer = null; }
+
+  function renderPreviewPanel() {
+    const f = files.find(x => x.id === panelState.fileId);
+    panelTitle.textContent = 'Просмотр файла';
+    panelFoot.innerHTML = '';
+    panelBody.innerHTML = `
+      <div class="viewer" id="viewer" data-mode="loading" aria-label="Просмотр файла ${esc(f ? f.name : '')}">
+        <div class="viewer__scroll"><div class="viewer__stage"></div></div>
+        <div class="viewer__loading">Открываем файл…</div>
+        <div class="viewer__empty"></div>
+        <div class="viewer__bar">
+          <div class="viewer__tools">
+            <button class="vbtn vtool" type="button" data-v="rotate" aria-label="Повернуть">${VICONS.rotate}</button>
+            <div class="vzoom vtool">
+              <button type="button" data-v="out" aria-label="Уменьшить">${VICONS.minus}</button>
+              <input type="range" min="100" max="400" step="5" value="100" aria-label="Масштаб">
+              <button type="button" data-v="in" aria-label="Увеличить">${VICONS.plus}</button>
+            </div>
+            <button class="vbtn vtool" type="button" data-v="fit" aria-label="Вписать в окно">${VICONS.fit}</button>
+          </div>
+          <span class="viewer__page" hidden></span>
+          <a class="vbtn viewer__download" aria-label="Скачать файл">${VICONS.download}</a>
+        </div>
+      </div>`;
+    if (f) viewer = createViewer($('#viewer'), f);
+  }
+
+  function createViewer(root, f) {
+    const scroll = root.querySelector('.viewer__scroll');
+    const stage = root.querySelector('.viewer__stage');
+    const range = root.querySelector('.vzoom input');
+    const pageLabel = root.querySelector('.viewer__page');
+    const download = root.querySelector('.viewer__download');
+    const MIN = 1, MAX = 4, STEP = 0.25;
+    const url = f.file ? urlFor(f.file) : null;
+    let zoom = 1, rotation = 0, alive = true, pdfDoc = null, io = null, drag = null;
+    const pages = [];
+
+    if (url) { download.href = url; download.download = f.name; }
+    else download.addEventListener('click', e => { e.preventDefault(); toast('Файл недоступен для скачивания'); });
+
+    function addPage(w, h, content) {
+      const el = document.createElement('div');
+      el.className = 'vpage';
+      const inner = document.createElement('div');
+      inner.className = 'vpage__inner';
+      inner.appendChild(content);
+      el.appendChild(inner);
+      stage.appendChild(el);
+      const page = { w, h, el, inner };
+      pages.push(page);
+      return page;
+    }
+
+    function layout() {
+      if (!pages.length) return;
+      const turned = rotation % 180 !== 0;
+      const first = pages[0];
+      const availW = scroll.clientWidth - 32, availH = scroll.clientHeight - 32;
+      const base = Math.min(availW / (turned ? first.h : first.w), availH / (turned ? first.w : first.h));
+      const k = base * zoom;
+      pages.forEach(p => {
+        const w = p.w * k, h = p.h * k;
+        p.el.style.width = `${turned ? h : w}px`;
+        p.el.style.height = `${turned ? w : h}px`;
+        p.inner.style.width = `${w}px`;
+        p.inner.style.height = `${h}px`;
+        p.inner.style.transform = `translate(-50%, -50%) rotate(${-rotation}deg)`;
+      });
+      range.value = Math.round(zoom * 100);
+      range.style.setProperty('--p', `${((zoom - MIN) / (MAX - MIN)) * 100}%`);
+      scroll.classList.toggle('is-zoomed', zoom > 1);
+      updatePageLabel();
+    }
+
+    function setZoom(next) {
+      next = Math.min(MAX, Math.max(MIN, next));
+      const cx = (scroll.scrollLeft + scroll.clientWidth / 2) / scroll.scrollWidth;
+      const cy = (scroll.scrollTop + scroll.clientHeight / 2) / scroll.scrollHeight;
+      zoom = next;
+      layout();
+      scroll.scrollLeft = cx * scroll.scrollWidth - scroll.clientWidth / 2;
+      scroll.scrollTop = cy * scroll.scrollHeight - scroll.clientHeight / 2;
+    }
+
+    function updatePageLabel() {
+      if (pages.length < 2) { pageLabel.hidden = true; return; }
+      const mid = scroll.scrollTop + scroll.clientHeight / 2;
+      let current = 0;
+      pages.forEach((p, i) => { if (p.el.offsetTop <= mid) current = i; });
+      pageLabel.textContent = `${current + 1}/${pages.length}`;
+      pageLabel.hidden = false;
+    }
+
+    function showEmpty(text = 'Предпросмотр недоступен', hint = 'Скачай файл, чтобы открыть его', retry = false) {
+      root.querySelector('.viewer__empty').innerHTML = `${extIcon(f.ext)}<div>${text}</div><div class="drop__hint">${hint}</div>
+        ${retry ? '<button class="btn btn--secondary" type="button" data-v="retry">Попробовать снова</button>' : ''}`;
+      root.dataset.mode = 'empty';
+    }
+
+    function renderPdfPage(p) {
+      if (!p || p.rendered || !alive) return;
+      p.rendered = true;
+      const vp = p.page.getViewport({ scale: Math.min(3, 1400 / p.w) });
+      p.canvas.width = Math.round(vp.width);
+      p.canvas.height = Math.round(vp.height);
+      p.page.render({ canvasContext: p.canvas.getContext('2d'), viewport: vp }).promise
+        .catch(err => { p.rendered = false; console.error('[Просмотр файла] страница PDF', err); });
+    }
+
+    async function load() {
+      if (!url) return showEmpty('Файл недоступен', 'Загрузи его заново');
+      if (IMAGE_EXT.includes(f.ext)) {
+        let img;
+        try {
+          img = await loadImage(url);
+        } catch {
+          try { img = await loadImage(await readAsDataUrl(f.file)); } // если blob-URL заблокирован
+          catch (err) {
+            console.error('[Просмотр файла] изображение', err);
+            if (alive) showEmpty('Не получилось открыть изображение', 'Формат не поддерживается браузером — скачай файл');
+            return;
+          }
+        }
+        if (!alive) return;
+        img.alt = f.name;
+        img.draggable = false;
+        addPage(img.naturalWidth || 800, img.naturalHeight || 1100, img);
+        root.dataset.mode = 'ready';
+        layout();
+        return;
+      }
+      if (f.ext === 'pdf') {
+        try {
+          const lib = await loadPdfJs();
+          const data = new Uint8Array(await readAsArrayBuffer(f.file));
+          const doc = await lib.getDocument({ data, isEvalSupported: false }).promise;
+          if (!alive) { doc.destroy(); return; }
+          pdfDoc = doc;
+          for (let i = 1; i <= doc.numPages; i++) {
+            const page = await doc.getPage(i);
+            if (!alive) return;
+            const vp = page.getViewport({ scale: 1 });
+            const canvas = document.createElement('canvas');
+            Object.assign(addPage(vp.width, vp.height, canvas), { page, canvas });
+            if (i === 1) { root.dataset.mode = 'ready'; layout(); }
+          }
+          layout();
+          io = new IntersectionObserver(entries => entries.forEach(en => {
+            if (en.isIntersecting) renderPdfPage(pages.find(p => p.el === en.target));
+          }), { root: scroll, rootMargin: '400px' });
+          pages.forEach(p => io.observe(p.el));
+        } catch (err) {
+          console.error('[Просмотр файла] PDF', err);
+          if (!alive) return;
+          stage.innerHTML = '';
+          pages.length = 0;
+          const broken = /password|invalid|corrupt/i.test(err?.name + err?.message);
+          showEmpty('Не получилось открыть PDF',
+            broken ? 'Файл поврежден или защищен паролем' : 'Не загрузился модуль просмотра. Проверь интернет и попробуй снова',
+            !broken);
+        }
+        return;
+      }
+      showEmpty();
+    }
+
+    root.addEventListener('click', e => {
+      const btn = e.target.closest('[data-v]');
+      if (!btn) return;
+      const action = btn.dataset.v;
+      if (action === 'in') setZoom(zoom + STEP);
+      if (action === 'out') setZoom(zoom - STEP);
+      if (action === 'rotate') { rotation = (rotation + 90) % 360; layout(); }
+      if (action === 'fit') { zoom = 1; layout(); scroll.scrollTo({ top: 0, left: 0 }); }
+      if (action === 'retry') { destroyViewer(); renderPreviewPanel(); }
+    });
+    range.addEventListener('input', () => setZoom(range.value / 100));
+    scroll.addEventListener('wheel', e => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setZoom(zoom * Math.exp(-e.deltaY * 0.01));
+    }, { passive: false });
+    scroll.addEventListener('scroll', updatePageLabel);
+    scroll.addEventListener('pointerdown', e => {
+      if (zoom <= 1 || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, left: scroll.scrollLeft, top: scroll.scrollTop };
+      scroll.setPointerCapture(e.pointerId);
+      scroll.classList.add('is-dragging');
+    });
+    scroll.addEventListener('pointermove', e => {
+      if (!drag) return;
+      scroll.scrollLeft = drag.left - (e.clientX - drag.x);
+      scroll.scrollTop = drag.top - (e.clientY - drag.y);
+    });
+    const endDrag = () => { drag = null; scroll.classList.remove('is-dragging'); };
+    scroll.addEventListener('pointerup', endDrag);
+    scroll.addEventListener('pointercancel', endDrag);
+    const ro = new ResizeObserver(() => layout());
+    ro.observe(scroll);
+
+    load();
+
+    return {
+      destroy() {
+        alive = false;
+        ro.disconnect();
+        io?.disconnect();
+        pdfDoc?.destroy();
+      }
+    };
+  }
+
+  /* ---------- Общие клики и клавиши ---------- */
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+
+  document.addEventListener('click', e => {
+    const row = e.target.closest('[data-open-file]');
+    if (row) { openPanel('preview', +row.dataset.openFile); return; }
+    if (e.target.closest('[data-upload]')) { openPanel('upload'); return; }
+    if (e.target.closest('[data-open-team]')) { openPanel('team'); return; }
+    if (e.target.closest('[data-close-panel]')) closePanel();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const sel = $('.select.is-open');
+    if (sel) { closeSelects(); sel.querySelector('[data-select]').focus(); }
+    else if (panelState.mode) closePanel();
+  });
+})();
+</script>
+</body>
+</html>
