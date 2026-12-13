@@ -327,6 +327,22 @@
   .events__empty { padding: 56px 0; text-align: center; color: var(--muted); font-size: 15px; }
   .events__empty .link { display: inline-block; margin-top: 8px; }
 
+  /* ---------- Модальное окно подтверждения ---------- */
+  .modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .64); animation: modalFade .18s ease-out; }
+  .modal__dialog { position: relative; width: 100%; max-width: 694px; padding: 32px 32px 32px; border-radius: 24px; background: #fff; box-shadow: 0 24px 64px rgba(0, 0, 0, .24); animation: modalIn .18s ease-out; }
+  .modal__title { padding-right: 48px; font-size: 28px; line-height: 36px; font-weight: 700; }
+  .modal__text { margin-top: 20px; font-size: 16px; line-height: 28px; }
+  .modal__foot { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; }
+  .modal__foot .btn { height: 52px; padding: 0 18px; font-size: 16px; }
+  .btn--flat { color: var(--blue); }
+  .btn--flat:hover { background: var(--bg-2); color: var(--blue-hover); }
+  .modal__close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-2); display: grid; place-items: center; color: var(--text); transition: background .15s; }
+  .modal__close:hover { background: var(--bg-2-hover); }
+  @keyframes modalFade { from { opacity: 0; } }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  .chip--red { background: #fde0e0; }
+  body.is-locked { overflow: hidden; }
+
   /* ---------- Всплывающее уведомление ---------- */
   .toast { position: fixed; left: 50%; bottom: 24px; z-index: 300; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #333; color: #fff; font-size: 14px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
@@ -339,6 +355,8 @@
     .side { position: static; width: 100%; flex: none; max-height: none; }
   }
   @media (max-width: 640px) {
+    .modal__dialog { padding: 24px 20px 20px; border-radius: 20px; }
+    .modal__title { font-size: 22px; line-height: 28px; }
     .user__text { display: none; }
     .main { padding: 20px 16px 40px; }
     .side { padding: 20px 16px; }
@@ -451,7 +469,8 @@
         <div class="proj__deal">
           <div class="proj__num">
             <span class="proj__id">AAA00000899</span>
-            <span class="chip">Подготовка к передаче</span>
+            <span class="chip" id="stageChip">Подготовка к передаче</span>
+            <span class="chip chip--red" id="refusalChip" hidden></span>
           </div>
           <div class="proj__stage">
             <button class="btn btn--primary" type="button" disabled title="Станет доступно после подписания всех документов">Перейти на следующую стадию</button>
@@ -524,6 +543,20 @@
       <div class="panel__foot" id="panelFoot"></div>
     </div>
   </aside>
+</div>
+
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 class="modal__title" id="confirmTitle">Смена статуса</h2>
+    <p class="modal__text" id="confirmText"></p>
+    <div class="modal__foot">
+      <button class="btn btn--flat" type="button" data-modal-no>Нет</button>
+      <button class="btn btn--primary" type="button" data-modal-yes>Да</button>
+    </div>
+    <button class="modal__close" type="button" data-modal-no aria-label="Закрыть">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -956,10 +989,52 @@
     const item = e.target.closest('[data-refusal]');
     if (!item) return;
     setKebab(false);
-    kebabBtn.focus();
-    // Сценарии отказа пока не реализованы — здесь будет их запуск
-    toast(`${item.textContent}: оформление в разработке`);
+    askRefusal(item.textContent.trim());
   });
+
+  // Поп-ап «Смена статуса»
+  const modal = $('#confirmModal');
+  let modalReturn = null, modalStatus = '';
+  function askRefusal(status) {
+    modalStatus = status;
+    const stage = $('#stageChip').textContent.trim();
+    $('#confirmText').textContent = `Вы уверены, что для стадии «${stage}» хотите сменить статус на «${status}»?`;
+    modalReturn = kebabBtn;
+    modal.hidden = false;
+    document.body.classList.add('is-locked');
+    $('[data-modal-yes]', modal).focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('is-locked');
+    modalReturn?.focus();
+  }
+  function applyRefusal(status) {
+    const chip = $('#refusalChip');
+    chip.textContent = status;
+    chip.hidden = false;
+    const nextBtn = $('.proj__stage .btn--primary');
+    nextBtn.disabled = true;
+    nextBtn.title = `Проект в статусе «${status}»`;
+    EVENTS.unshift({ id: Math.max(...EVENTS.map(e => e.id)) + 1, kind: 'system', title: 'Статус изменен', sub: status, user: USER_LOGIN, at: new Date(), expanded: false });
+    renderEvents();
+    toast(`Статус изменен на «${status}»`);
+  }
+  modal.addEventListener('click', e => {
+    if (e.target === modal || e.target.closest('[data-modal-no]')) { closeModal(); return; }
+    if (e.target.closest('[data-modal-yes]')) { closeModal(); applyRefusal(modalStatus); }
+  });
+  document.addEventListener('keydown', e => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeModal(); return; }
+    if (e.key === 'Tab') { // фокус не уходит из поп-апа
+      const items = $$('button', modal);
+      const i = items.indexOf(document.activeElement);
+      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
+      e.preventDefault();
+      items[next].focus();
+    }
+  }, true);
   document.addEventListener('mousedown', e => { if (!kebabMenu.hidden && !e.target.closest('.kebab')) setKebab(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !kebabMenu.hidden) { setKebab(false); kebabBtn.focus(); } }, true);
 
