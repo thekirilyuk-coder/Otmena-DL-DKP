@@ -352,6 +352,46 @@
   .reason input:focus-visible + .reason__mark { outline: 2px solid var(--blue); outline-offset: 2px; }
   .reasons__err { margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--red); }
   .chip--red { background: #fde0e0; }
+
+  /* Форма перевода в архив (варианты 2 и 3) */
+  .af__label { display: block; margin: 22px 0 10px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .af > .af__label:first-child { margin-top: 0; }
+  .modal__text.af__intro { margin-top: 8px; }
+  .af .reasons { margin-top: 0; gap: 18px; }
+  .af .reason { font-size: 15px; line-height: 20px; }
+  .af .reason__mark { width: 28px; height: 28px; }
+  .rchips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rchip { height: 36px; padding: 0 14px; border-radius: 18px; background: var(--bg-2); font-size: 14px; transition: background .15s, box-shadow .15s; }
+  .rchip:hover { background: var(--bg-2-hover); }
+  .rchip.is-active { background: #fff6cc; box-shadow: inset 0 0 0 2px var(--yellow); }
+  .af__comment textarea { display: block; width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px; background: var(--bg-2); font: inherit; font-size: 14px; color: var(--text); resize: vertical; outline: none; transition: background .15s, border-color .15s; }
+  .af__comment textarea:hover { background: var(--bg-2-hover); }
+  .af__comment textarea:focus { background: #fff; border-color: var(--blue); }
+  .af__intro { margin-top: 0; margin-bottom: 22px; color: var(--text-2); }
+  .af__intro b { color: var(--text); font-weight: 600; }
+  .btn--primary:disabled { pointer-events: none; }
+  .modal__dialog.is-step-combo { max-width: 600px; }
+
+  /* Подменю причин (вариант 4) */
+  .kebab__menu .select__opt.is-back { gap: 8px; justify-content: flex-start; color: var(--muted); font-size: 13px; padding-top: 8px; padding-bottom: 8px; }
+  .kebab__menu .select__opt.is-back svg { transform: rotate(90deg); color: var(--muted); }
+  .kebab__menu .select__opt .sub-chev { transform: rotate(-90deg); color: var(--muted); }
+  .kebab__sep { height: 1px; margin: 4px 6px; background: var(--border); }
+
+  /* Уведомление с отменой (вариант 4) */
+  .snack { position: fixed; left: 50%; bottom: 24px; z-index: 310; display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 32px); padding: 10px 10px 10px 18px; border-radius: 12px; background: #333; color: #fff; font-size: 14px; transform: translate(-50%, 16px); opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility 0s .2s; }
+  .snack.is-show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .2s, transform .2s; }
+  .snack__undo { height: 32px; padding: 0 12px; border-radius: 8px; color: var(--yellow); font-weight: 600; }
+  .snack__undo:hover { background: rgba(255, 255, 255, .1); }
+
+  /* Переключатель вариантов (для показа, не часть интерфейса) */
+  .variants { position: fixed; left: 50%; top: 8px; z-index: 150; display: flex; align-items: center; gap: 4px; padding: 4px 12px 4px 4px; border-radius: 12px; background: #3d3d3d; color: #fff; font-size: 13px; line-height: 16px; transform: translateX(-50%); }
+  .variants__btn { width: 32px; height: 32px; border-radius: 8px; font-weight: 600; transition: background .15s; }
+  .variants__btn:hover { background: rgba(255, 255, 255, .12); }
+  .variants__btn.is-active { background: var(--yellow); color: var(--text); }
+  .variants__name { margin-left: 6px; white-space: nowrap; }
+  .variants__name small { display: block; font-size: 11px; line-height: 14px; color: #a9adb3; }
+  @media (max-width: 1100px) { .variants { top: auto; bottom: 12px; } .variants__name small { display: none; } }
   body.is-locked { overflow: hidden; }
 
   /* ---------- Всплывающее уведомление ---------- */
@@ -487,10 +527,7 @@
             <button class="btn btn--primary" type="button" disabled title="Станет доступно после подписания всех документов">Перейти на следующую стадию</button>
             <div class="kebab">
               <button class="btn btn--secondary btn--icon" type="button" id="kebabBtn" aria-label="Еще действия" aria-haspopup="menu" aria-expanded="false"><svg width="4" height="16" viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.6" fill="currentColor"/><circle cx="2" cy="8" r="1.6" fill="currentColor"/><circle cx="2" cy="14" r="1.6" fill="currentColor"/></svg></button>
-              <div class="kebab__menu" id="kebabMenu" role="menu" hidden>
-                <button class="select__opt" type="button" role="menuitem" data-refusal="client">Отказ Клиента</button>
-                <button class="select__opt" type="button" role="menuitem" data-refusal="lessor">Отказ Лизингодателя</button>
-              </div>
+              <div class="kebab__menu" id="kebabMenu" role="menu" hidden></div>
             </div>
           </div>
         </div>
@@ -561,6 +598,16 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button class="snack__undo" type="button" id="snackUndo">Отменить</button></div>
+
+<!-- Переключатель вариантов перевода сделки в архив — только для сравнения вариантов -->
+<div class="variants" role="group" aria-label="Варианты перевода сделки в архив">
+  <button class="variants__btn" type="button" data-variant="1">1</button>
+  <button class="variants__btn" type="button" data-variant="2">2</button>
+  <button class="variants__btn" type="button" data-variant="3">3</button>
+  <button class="variants__btn" type="button" data-variant="4">4</button>
+  <span class="variants__name" id="variantName"></span>
+</div>
 
 <script>
 (() => {
@@ -634,6 +681,7 @@
     panelState.fileId = fileId;
     if (mode === 'upload') renderUploadPanel();
     else if (mode === 'preview') renderPreviewPanel();
+    else if (mode === 'archive') renderArchivePanel();
     else renderTeamPanel();
     if (switching) { panel.classList.remove('is-open'); void panel.offsetWidth; }
     panel.classList.add('is-open');
@@ -671,6 +719,8 @@
     panel.classList.remove('is-open');
     panel.setAttribute('aria-hidden', 'true');
     $('#panelTab').hidden = true;
+    panelBody.innerHTML = '';
+    panelFoot.innerHTML = '';
     setSideTab('events');
     markActiveRow();
   }
@@ -979,42 +1029,166 @@
     $$('[data-ppane]').forEach(p => { p.hidden = p.dataset.ppane !== t.dataset.ptab; });
   }));
 
+  /* ---------- Перевод сделки в архив: 4 варианта ---------- */
+  const VARIANTS = {
+    1: ['Поп-ап с причиной', 'Меню → поп-ап, причина радиокнопкой'],
+    2: ['Форма в правой колонке', 'Меню → вкладка справа рядом с «Событиями»'],
+    3: ['Один поп-ап: кто и почему', 'Меню → поп-ап с инициатором, причиной и комментарием'],
+    4: ['Быстро из меню + отмена', 'Причина выбирается в подменю, отмена в течение 6 секунд']
+  };
+  const REFUSALS = {
+    'Отказ Клиента': { who: 'клиента', short: 'Клиент', reasons: ['Поменялась стоимость авто', 'Захотел другую машину'] },
+    'Отказ Лизингодателя': { who: 'лизингодателя', short: 'Лизингодатель', reasons: ['Отрицательное решение по сделке', 'Не подтвердились данные клиента'] }
+  };
+  const OTHER = 'Другая причина';
+  const CLOSE_X = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const flow = { status: '', step: '', reason: '', comment: '' };
+  let variant = /^#v[1-4]$/.test(location.hash) ? +location.hash[2] : 1;
+
   // Меню «⋮»
   const kebabBtn = $('#kebabBtn'), kebabMenu = $('#kebabMenu');
-  const setKebab = open => { kebabMenu.hidden = !open; kebabBtn.setAttribute('aria-expanded', String(open)); };
+  const setKebab = open => {
+    if (open) renderKebab();
+    kebabMenu.hidden = !open;
+    kebabBtn.setAttribute('aria-expanded', String(open));
+  };
+  function renderKebab(sub = null) {
+    const item = (attrs, text, extra = '') => `<button class="select__opt" type="button" role="menuitem" ${attrs}>${esc(text)}${extra}</button>`;
+    if (sub) { // вариант 4: подменю причин
+      kebabMenu.innerHTML = `<button class="select__opt is-back" type="button" role="menuitem" data-kb-back>${SVG.chevron}${esc(sub)}</button>
+        <div class="kebab__sep"></div>
+        ${REFUSALS[sub].reasons.map(r => item(`data-quick="${esc(sub)}" data-reason="${esc(r)}"`, r)).join('')}`;
+    } else if (variant === 3) {
+      kebabMenu.innerHTML = item('data-archive-open', 'Перевести в архив');
+    } else {
+      kebabMenu.innerHTML = Object.keys(REFUSALS).map(st => variant === 4
+        ? item(`data-sub="${esc(st)}"`, st, `<span class="sub-chev">${SVG.chevron}</span>`)
+        : item(`data-refusal="${esc(st)}"`, st)).join('');
+    }
+  }
   kebabBtn.addEventListener('click', () => {
     setKebab(kebabMenu.hidden);
     if (!kebabMenu.hidden) kebabMenu.querySelector('button').focus();
   });
   kebabMenu.addEventListener('click', e => {
-    const item = e.target.closest('[data-refusal]');
-    if (!item) return;
+    const sub = e.target.closest('[data-sub]');
+    if (sub) { renderKebab(sub.dataset.sub); $('[data-reason]', kebabMenu).focus(); return; }
+    if (e.target.closest('[data-kb-back]')) { renderKebab(); kebabMenu.querySelector('button').focus(); return; }
+    const quick = e.target.closest('[data-quick]');
+    if (quick) { setKebab(false); kebabBtn.focus(); quickArchive(quick.dataset.quick, quick.dataset.reason); return; }
+    if (e.target.closest('[data-archive-open]')) { setKebab(false); openCombo(); return; }
+    const refusal = e.target.closest('[data-refusal]');
+    if (!refusal) return;
     setKebab(false);
-    askRefusal(item.textContent.trim());
+    if (variant === 2) openArchivePanel(refusal.dataset.refusal);
+    else askRefusal(refusal.dataset.refusal);
+  });
+  document.addEventListener('mousedown', e => { if (!kebabMenu.hidden && !e.target.closest('.kebab')) setKebab(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !kebabMenu.hidden) { setKebab(false); kebabBtn.focus(); } }, true);
+
+  // Общая форма «кто отказался / причина / комментарий» (варианты 2 и 3)
+  const afValid = () => !!flow.reason && (flow.reason !== OTHER || !!flow.comment.trim());
+  function archiveFormHtml(style) {
+    const reasons = [...REFUSALS[flow.status].reasons, OTHER];
+    const other = flow.reason === OTHER;
+    return `<div class="af" data-archive-form>
+      <span class="af__label" id="afWho">Кто отказался</span>
+      <div class="seg" role="radiogroup" aria-labelledby="afWho">${Object.keys(REFUSALS).map(st =>
+        `<button type="button" class="seg__btn${st === flow.status ? ' is-active' : ''}" role="radio" aria-checked="${st === flow.status}" data-af-who="${esc(st)}">${REFUSALS[st].short}</button>`).join('')}</div>
+      <span class="af__label" id="afWhy">Причина отказа</span>
+      ${style === 'chips'
+        ? `<div class="rchips" role="radiogroup" aria-labelledby="afWhy">${reasons.map(t =>
+            `<button type="button" class="rchip${t === flow.reason ? ' is-active' : ''}" role="radio" aria-checked="${t === flow.reason}" data-af-reason="${esc(t)}">${esc(t)}</button>`).join('')}</div>`
+        : `<fieldset class="reasons"><legend class="sr-only">Причина отказа</legend>${reasons.map(t => `<label class="reason">
+            <input type="radio" name="afReason" value="${esc(t)}"${t === flow.reason ? ' checked' : ''}>
+            <span class="reason__mark"></span><span>${esc(t)}</span></label>`).join('')}</fieldset>`}
+      <label class="af__comment">
+        <span class="af__label">${other ? 'Опиши причину' : 'Комментарий, необязательно'}</span>
+        <textarea data-af-comment placeholder="${other ? 'Почему сделка уходит в архив' : 'Детали для команды'}">${esc(flow.comment)}</textarea>
+      </label>
+    </div>`;
+  }
+  const syncSubmit = () => $$('[data-af-submit]').forEach(b => { b.disabled = !afValid(); });
+  function rerenderForm(focusSel) {
+    const root = !modal.hidden ? dialog : panel;
+    if (!modal.hidden) renderModal(); else if (panelState.mode === 'archive') renderArchivePanel();
+    if (focusSel) $(focusSel, root)?.focus();
+  }
+  document.addEventListener('click', e => {
+    const who = e.target.closest('[data-af-who]');
+    if (who) {
+      if (flow.status !== who.dataset.afWho) Object.assign(flow, { status: who.dataset.afWho, reason: '' });
+      rerenderForm(`[data-af-who="${who.dataset.afWho}"]`);
+      return;
+    }
+    const why = e.target.closest('[data-af-reason]');
+    if (why) { flow.reason = why.dataset.afReason; rerenderForm(`[data-af-reason="${why.dataset.afReason}"]`); return; }
+    if (e.target.closest('[data-af-submit]') && afValid()) {
+      const { status, reason, comment } = flow;
+      if (!modal.hidden) closeModal(); else closePanel();
+      applyRefusal(status, reason, comment.trim());
+    }
+  });
+  document.addEventListener('change', e => {
+    if (e.target.name !== 'afReason') return;
+    flow.reason = e.target.value;
+    rerenderForm(`input[name="afReason"][value="${e.target.value}"]`);
+  });
+  document.addEventListener('input', e => {
+    if (!e.target.matches('[data-af-comment]')) return;
+    flow.comment = e.target.value;
+    syncSubmit();
   });
 
-  // Поп-ап отказа: шаг 1 «Смена статуса» → шаг 2 «Перевести сделку в архив?»
-  const REFUSALS = {
-    'Отказ Клиента': { who: 'клиента', reasons: ['Поменялась стоимость авто', 'Захотел другую машину'] },
-    'Отказ Лизингодателя': { who: 'лизингодателя', reasons: ['Отрицательное решение по сделке', 'Не подтвердились данные клиента'] }
-  };
-  const CLOSE_X = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  // Вариант 2: форма во вкладке правой колонки
+  function openArchivePanel(status) {
+    Object.assign(flow, { status, reason: '', comment: '' });
+    if (panelState.mode === 'archive') { renderArchivePanel(); setSideTab('panel'); }
+    else openPanel('archive');
+    $('input[name="afReason"]', panel)?.focus();
+  }
+  function renderArchivePanel() {
+    panelTitle.textContent = 'Перевод в архив';
+    panelBody.innerHTML = `<p class="af__intro">Сделка <b>AAA00000899</b> на стадии «${esc($('#stageChip').textContent.trim())}» будет переведена в архив</p>${archiveFormHtml('radio')}`;
+    panelFoot.innerHTML = `<button class="btn btn--primary" type="button" data-af-submit>Перевести в архив</button>
+      <button class="btn btn--secondary" type="button" data-close-panel>Отменить</button>`;
+    syncSubmit();
+  }
+
+  // Вариант 4: сразу в архив, с возможностью отменить
+  const snack = $('#snack');
+  let snackTimer = null, undoFn = null;
+  function quickArchive(status, reason) {
+    undoFn = applyRefusal(status, reason, '', true);
+    $('#snackText').textContent = `Сделка в архиве: ${status.toLowerCase()}, «${reason}»`;
+    snack.classList.add('is-show');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(hideSnack, 6000);
+  }
+  function hideSnack() { snack.classList.remove('is-show'); undoFn = null; }
+  $('#snackUndo').addEventListener('click', () => {
+    undoFn?.();
+    hideSnack();
+    toast('Перевод в архив отменен');
+  });
+
+  // Поп-ап: варианты 1 и 3
   const modal = $('#confirmModal');
   const dialog = $('.modal__dialog', modal);
-  const flow = { status: '', step: '', reason: '' };
-
-  function renderModal() {
+  function renderModal(initial = false) {
     const stage = $('#stageChip').textContent.trim();
     const r = REFUSALS[flow.status];
     dialog.classList.toggle('is-step-archive', flow.step === 'archive');
-    dialog.innerHTML = flow.step === 'confirm' ? `
+    dialog.classList.toggle('is-step-combo', flow.step === 'combo');
+    const close = `<button class="modal__close" type="button" data-modal-no aria-label="Закрыть">${CLOSE_X}</button>`;
+    if (flow.step === 'confirm') dialog.innerHTML = `
       <h2 class="modal__title" id="modalTitle">Смена статуса</h2>
       <p class="modal__text" id="modalText">Вы уверены, что для стадии «${esc(stage)}» хотите сменить статус на «${esc(flow.status)}»?</p>
       <div class="modal__foot">
         <button class="btn btn--flat" type="button" data-modal-no>Нет</button>
         <button class="btn btn--primary" type="button" data-modal-yes>Да</button>
-      </div>
-      <button class="modal__close" type="button" data-modal-no aria-label="Закрыть">${CLOSE_X}</button>` : `
+      </div>${close}`;
+    else if (flow.step === 'archive') dialog.innerHTML = `
       <h2 class="modal__title" id="modalTitle">Перевести сделку в архив?</h2>
       <p class="modal__text" id="modalText">Укажи причину отказа ${r.who}</p>
       <fieldset class="reasons">
@@ -1028,35 +1202,74 @@
       <div class="modal__foot">
         <button class="btn btn--flat" type="button" data-modal-no>Не переводить</button>
         <button class="btn btn--primary" type="button" data-modal-archive>Перевести</button>
-      </div>
-      <button class="modal__close" type="button" data-modal-no aria-label="Закрыть">${CLOSE_X}</button>`;
-    (flow.step === 'confirm' ? $('[data-modal-yes]', dialog) : $('input[name="refusalReason"]', dialog)).focus();
+      </div>${close}`;
+    else dialog.innerHTML = `
+      <h2 class="modal__title" id="modalTitle">Перевести сделку в архив?</h2>
+      <p class="modal__text af__intro" id="modalText">Сделка <b>AAA00000899</b>, стадия «${esc(stage)}»</p>
+      ${archiveFormHtml('chips')}
+      <div class="modal__foot">
+        <button class="btn btn--flat" type="button" data-modal-no>Не переводить</button>
+        <button class="btn btn--primary" type="button" data-af-submit>Перевести</button>
+      </div>${close}`;
+    syncSubmit();
+    if (initial) (flow.step === 'confirm' ? $('[data-modal-yes]', dialog)
+      : flow.step === 'archive' ? $('input[name="refusalReason"]', dialog)
+      : $('.seg__btn.is-active', dialog)).focus();
   }
-  function askRefusal(status) {
-    // «Отказ Клиента» сразу ведет к выбору причины, остальные отказы — сначала подтверждение смены статуса
-    Object.assign(flow, { status, step: status === 'Отказ Клиента' ? 'archive' : 'confirm', reason: '' });
+  function showModal() {
     modal.hidden = false;
     document.body.classList.add('is-locked');
-    renderModal();
+    renderModal(true);
+  }
+  function askRefusal(status) {
+    // Вариант 1: «Отказ Клиента» сразу ведет к выбору причины, остальные — сначала подтверждение
+    Object.assign(flow, { status, step: status === 'Отказ Клиента' ? 'archive' : 'confirm', reason: '', comment: '' });
+    showModal();
+  }
+  function openCombo() {
+    Object.assign(flow, { status: 'Отказ Клиента', step: 'combo', reason: '', comment: '' });
+    showModal();
   }
   function closeModal() {
     modal.hidden = true;
     document.body.classList.remove('is-locked');
     kebabBtn.focus();
   }
-  function applyRefusal(status, reason) {
+
+  // Результат перевода в архив — общий для всех вариантов; возвращает функцию отмены
+  const INITIAL_STAGE = $('#stageChip').textContent;
+  const nextBtn = $('.proj__stage .btn--primary');
+  const INITIAL_NEXT_TITLE = nextBtn.title;
+  function applyRefusal(status, reason, comment = '', silent = false) {
     const chip = $('#refusalChip');
+    const before = { stage: $('#stageChip').textContent, chip: chip.textContent, chipHidden: chip.hidden, title: nextBtn.title };
     chip.textContent = status;
     chip.hidden = false;
     $('#stageChip').textContent = 'Архив';
-    const nextBtn = $('.proj__stage .btn--primary');
-    nextBtn.disabled = true;
     nextBtn.title = 'Сделка в архиве';
-    EVENTS.unshift({ id: Math.max(...EVENTS.map(e => e.id)) + 1, kind: 'system', title: 'Сделка переведена в архив', sub: status,
-      user: USER_LOGIN, at: new Date(), details: [['Причина', reason]], expanded: false });
+    const ev = { id: Math.max(...EVENTS.map(e => e.id)) + 1, kind: 'system', title: 'Сделка переведена в архив', sub: status, added: true,
+      user: USER_LOGIN, at: new Date(), details: [['Причина', reason], ...(comment ? [['Комментарий', comment]] : [])], expanded: false };
+    EVENTS.unshift(ev);
     renderEvents();
-    toast('Сделка переведена в архив');
+    if (!silent) toast('Сделка переведена в архив');
+    return () => {
+      $('#stageChip').textContent = before.stage;
+      chip.textContent = before.chip;
+      chip.hidden = before.chipHidden;
+      nextBtn.title = before.title;
+      const i = EVENTS.indexOf(ev);
+      if (i > -1) EVENTS.splice(i, 1);
+      renderEvents();
+    };
   }
+  function resetProject() {
+    $('#stageChip').textContent = INITIAL_STAGE;
+    $('#refusalChip').hidden = true;
+    nextBtn.title = INITIAL_NEXT_TITLE;
+    for (let i = EVENTS.length - 1; i >= 0; i--) if (EVENTS[i].added) EVENTS.splice(i, 1);
+    renderEvents();
+  }
+
   modal.addEventListener('change', e => {
     if (e.target.name !== 'refusalReason') return;
     flow.reason = e.target.value;
@@ -1064,7 +1277,7 @@
   });
   modal.addEventListener('click', e => {
     if (e.target === modal || e.target.closest('[data-modal-no]')) { closeModal(); return; }
-    if (e.target.closest('[data-modal-yes]')) { flow.step = 'archive'; renderModal(); return; }
+    if (e.target.closest('[data-modal-yes]')) { flow.step = 'archive'; renderModal(true); return; }
     if (e.target.closest('[data-modal-archive]')) {
       if (!flow.reason) { $('#reasonErr').hidden = false; return; }
       closeModal();
@@ -1075,9 +1288,9 @@
     if (modal.hidden) return;
     if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeModal(); return; }
     if (e.key === 'Tab') { // фокус не уходит из поп-апа; группа радиокнопок — одна остановка
-      const radios = $$('input[name="refusalReason"]', dialog);
+      const radios = $$('input[type="radio"]', dialog);
       const radioStop = radios.find(r => r.checked) || radios[0];
-      const items = [...$$('button, input', dialog)].filter(el => el.type !== 'radio' || el === radioStop);
+      const items = $$('button, input, textarea', dialog).filter(el => !el.disabled && (el.type !== 'radio' || el === radioStop));
       const cur = document.activeElement.type === 'radio' ? radioStop : document.activeElement;
       const i = items.indexOf(cur);
       const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
@@ -1085,8 +1298,25 @@
       items[next].focus();
     }
   }, true);
-  document.addEventListener('mousedown', e => { if (!kebabMenu.hidden && !e.target.closest('.kebab')) setKebab(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !kebabMenu.hidden) { setKebab(false); kebabBtn.focus(); } }, true);
+
+  // Переключатель вариантов
+  function setVariant(v) {
+    variant = v;
+    history.replaceState(null, '', `#v${v}`);
+    $$('[data-variant]').forEach(b => {
+      const on = +b.dataset.variant === v;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.title = `Вариант ${b.dataset.variant}: ${VARIANTS[b.dataset.variant][0]}`;
+    });
+    $('#variantName').innerHTML = `${esc(VARIANTS[v][0])}<small>${esc(VARIANTS[v][1])}</small>`;
+    setKebab(false);
+    if (!modal.hidden) closeModal();
+    if (panelState.mode === 'archive') closePanel();
+    hideSnack();
+    resetProject();
+  }
+  $$('[data-variant]').forEach(b => b.addEventListener('click', () => setVariant(+b.dataset.variant)));
 
   /* ---------- Лента «События» ---------- */
   const MONTHS_SHORT = ['янв', 'февр', 'марта', 'апр', 'мая', 'июня', 'июля', 'авг', 'сент', 'окт', 'нояб', 'дек'];
@@ -1231,6 +1461,7 @@
   renderEvTypeSelect();
   renderEvDate();
   renderEvents();
+  setVariant(variant);
 
   /* ---------- Список файлов слева ---------- */
   function renderFileList() {
