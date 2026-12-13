@@ -220,6 +220,58 @@
   .viewer__download { margin-left: 8px; }
   .viewer__page[hidden] + .viewer__download { margin-left: auto; }
 
+  /* ---------- Информация по проекту (левая колонка) ---------- */
+  .proj__head, .proj__deal { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .proj__title { font-size: 24px; line-height: 32px; font-weight: 700; }
+  .proj__actions { display: flex; align-items: center; gap: 24px; }
+  .proj__deal { margin-top: 22px; }
+  .proj__num { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .proj__id { font-size: 18px; line-height: 24px; font-weight: 700; }
+  .proj__stage { display: flex; gap: 12px; }
+  .btn--primary:disabled { background: #feeea2; color: rgba(51, 51, 51, .42); cursor: default; }
+  .btn--icon { width: 42px; padding: 0; color: var(--blue); }
+  .kebab { position: relative; }
+  .kebab__menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 280px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 8px 32px rgba(0, 0, 0, .16); }
+  .kebab__menu .select__opt.is-danger { color: var(--red); }
+
+
+  .seg__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg__btn { height: 42px; padding: 0 14px; border: 1px solid #dcdfe3; border-radius: 8px; font-size: 15px; transition: border-color .15s, background .15s; }
+  .seg__btn:hover { background: var(--bg-2); }
+  .seg__btn.is-active { border: 2px solid var(--yellow); padding: 0 13px; }
+
+  .docs { margin-top: 12px; }
+  .drow { border-bottom: 1px solid var(--border); }
+  .drow__head { display: grid; grid-template-columns: minmax(160px, 300px) 32px 32px 96px minmax(0, 1fr) 24px; column-gap: 20px; align-items: center; min-height: 57px; padding: 8px 4px 8px 12px; border-radius: 8px; transition: background .15s; }
+  .drow[data-toggleable] .drow__head { cursor: pointer; }
+  .drow[data-toggleable] .drow__head:hover { background: #fafafb; }
+  .drow__name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; line-height: 20px; }
+  .drow__name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drow__name .muted { color: var(--muted); }
+  .drow__child { flex: none; color: #8c9199; margin-left: 2px; }
+  .drow__file { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; transition: background .15s; }
+  .drow__file:hover { background: var(--bg-2); }
+  .drow__copy { font-size: 14px; color: var(--text); white-space: nowrap; }
+  .drow__chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .st { height: 22px; padding: 0 8px; border-radius: 11px; font-size: 13px; line-height: 22px; background: var(--bg-2); white-space: nowrap; }
+  .st--ok { background: #daf1dd; }
+  .st--err { background: #fde0e0; }
+  .st--info { background: #e4ecfd; }
+  .st--warn { background: #fdf2c6; }
+  .drow__chev { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--text); }
+  .drow__chev svg { width: 20px; height: 20px; transition: transform .15s; }
+  .drow.is-expanded .drow__chev svg { transform: rotate(180deg); }
+  .drow__body { padding: 4px 12px 20px; }
+  .drow__err { margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; background: #fde8e8; color: #b51c1c; font-size: 13px; line-height: 18px; }
+  .drow__hint { margin-bottom: 12px; color: var(--muted); font-size: 13px; line-height: 18px; }
+  .drow__body dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin: 0; font-size: 13px; line-height: 18px; }
+  .drow__body dt { color: var(--muted); }
+  .drow__body dd { margin: 0; }
+  .drow__links { display: flex; gap: 20px; margin-top: 14px; }
+  .drow__links .link { font-size: 13px; }
+  .uploaded { margin-top: 32px; }
+
   /* ---------- Лента событий (правая колонка) ---------- */
   .side { position: relative; }
   @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } }
@@ -284,6 +336,10 @@
     .side { padding: 20px 16px; }
     .doc__head { padding-right: 0; }
     .events__filters { grid-template-columns: 1fr; gap: 12px; }
+    .drow__head { grid-template-columns: minmax(0, 1fr) 32px 32px 24px; row-gap: 6px; }
+    .drow__copy, .drow__chips { grid-column: 1 / -1; grid-row: 2; }
+    .drow__copy + .drow__chips { grid-row: 3; }
+    .drow__chev { grid-column: 4; grid-row: 1; }
     .ev__more { margin-right: 0; }
     .frow { grid-template-columns: 40px minmax(0, 1fr); row-gap: 6px; }
     .frow__col + .frow__col { grid-column: 2; }
@@ -364,8 +420,8 @@
       </div>
 
       <div class="tabs" role="tablist">
-        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="task">Задание</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="pfp">Информация по проекту (ПФП)</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="task">Задание</button>
+        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="pfp">Информация по проекту (ПФП)</button>
         <button class="tab" type="button" role="tab" aria-selected="false" data-tab="interview">Интервью</button>
         <button class="tab" type="button" role="tab" aria-selected="false" data-tab="offer">Коммерческое предложение</button>
         <button class="tab" type="button" role="tab" aria-selected="false" data-tab="policies">Учет полисов</button>
@@ -373,8 +429,60 @@
     </section>
 
     <!-- Содержимое вкладок. Каждая вкладка — свой блок, сюда добавляется контент проекта -->
-    <section class="pane" data-pane="task"></section>
-    <section class="pane" data-pane="pfp" hidden></section>
+    <section class="pane" data-pane="task" hidden></section>
+    <section class="pane" data-pane="pfp">
+      <div class="proj">
+        <div class="proj__head">
+          <h2 class="proj__title">Информация по проекту</h2>
+          <div class="proj__actions">
+            <button class="link" type="button" data-toast="Архив документов формируется — скачивание начнется автоматически">Скачать архив</button>
+            <button class="btn btn--secondary" type="button" data-upload>Загрузить</button>
+          </div>
+        </div>
+
+        <div class="proj__deal">
+          <div class="proj__num">
+            <span class="proj__id">AAA00000899</span>
+            <span class="chip">Подготовка к передаче</span>
+          </div>
+          <div class="proj__stage">
+            <button class="btn btn--primary" type="button" disabled title="Станет доступно после подписания всех документов">Перейти на следующую стадию</button>
+            <div class="kebab">
+              <button class="btn btn--secondary btn--icon" type="button" id="kebabBtn" aria-label="Еще действия" aria-haspopup="menu" aria-expanded="false"><svg width="4" height="16" viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.6" fill="currentColor"/><circle cx="2" cy="8" r="1.6" fill="currentColor"/><circle cx="2" cy="14" r="1.6" fill="currentColor"/></svg></button>
+              <div class="kebab__menu" id="kebabMenu" role="menu" hidden>
+                <button class="select__opt" type="button" role="menuitem" data-toast="Проект возвращен на предыдущую стадию">Вернуть на предыдущую стадию</button>
+                <button class="select__opt" type="button" role="menuitem" data-toast="История изменений откроется в новой вкладке">История изменений</button>
+                <button class="select__opt is-danger" type="button" role="menuitem" data-toast="Отмена ДЛ/ДКП: раздел в разработке">Отменить ДЛ/ДКП</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="seg__bar">
+          <div class="seg" role="tablist">
+            <button class="seg__btn is-active" type="button" role="tab" aria-selected="true" data-ptab="docs">Документы</button>
+            <button class="seg__btn" type="button" role="tab" aria-selected="false" data-ptab="general">Общая информация</button>
+            <button class="seg__btn" type="button" role="tab" aria-selected="false" data-ptab="monitoring">Система скрытого мониторинга</button>
+          </div>
+          <button class="btn btn--secondary" type="button" data-toast="Архив для ФНС формируется — скачивание начнется автоматически">Скачать архив для ФНС</button>
+        </div>
+
+        <div data-ppane="docs">
+          <div class="docs" id="docList"></div>
+          <div class="uploaded" id="uploadedBlock" hidden>
+            <div class="doc__head"><h3 class="doc__title">Загруженные файлы</h3></div>
+            <div class="doc__files" id="fileList" hidden></div>
+          </div>
+        </div>
+        <div data-ppane="general" hidden>
+          <div class="stub"><div class="stub__title">Общая информация</div><div class="stub__text">Здесь будут данные по сделке: предмет лизинга, продавец, график платежей.</div></div>
+        </div>
+        <div data-ppane="monitoring" hidden>
+          <div class="stub"><div class="stub__title">Система скрытого мониторинга</div><div class="stub__text">Здесь будут данные о маяке: номер, дата установки, последняя геопозиция.</div></div>
+        </div>
+      </div>
+    </section>
     <section class="pane" data-pane="interview" hidden></section>
     <section class="pane" data-pane="offer" hidden></section>
     <section class="pane" data-pane="policies" hidden></section>
@@ -455,7 +563,7 @@
     navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
     toast(`${b.dataset.copyLabel} скопирован: ${b.dataset.copy}`);
   }));
-  $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+  document.addEventListener('click', e => { const b = e.target.closest('[data-toast]'); if (b) toast(b.dataset.toast); });
 
   /* ---------- Вкладки ---------- */
   const tabs = $$('.tab');
@@ -744,6 +852,93 @@
     }
   });
 
+  /* ---------- Информация по проекту: документы ---------- */
+  const fileBadge = ext => `<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+      <path d="M3 2a2 2 0 0 1 2-2h8l6 6v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#a4a8ae"/>
+      <path d="M13 0v4a2 2 0 0 0 2 2h4z" fill="#d6d9dc"/>
+      <rect x="5" y="14.5" width="17" height="7.5" rx="1.5" fill="#55595f"/>
+      <text x="13.5" y="20.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.6" font-weight="700" fill="#fff">${ext.toUpperCase()}</text>
+    </svg>`;
+  const CHILD_ICON = '<svg class="drow__child" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 3h8.5V0L17 6.5 10.5 13V9.5H4.5A2.5 2.5 0 0 1 2 7z" fill="currentColor"/></svg>';
+  const DOCS = [
+    { name: 'Договор лизинга', files: ['pdf', 'doc'], copy: 'Фотография', st: [['ok', 'Подписан']],
+      info: [['Номер', 'AAA00000899'], ['Сформирован', '10 сентября 2026, v.lutikov'], ['Подписант', 'Борисова М. А., генеральный директор'], ['Способ подписания', 'Собственноручно, загружена фотография']] },
+    { name: 'Доп. соглашение', num: 'AAA00000899A01', child: true, files: ['pdf', 'doc'], st: [['ok', 'Подписан'], ['err', 'Ошибка']],
+      error: 'Реквизиты продавца не совпадают с договором купли-продажи. Сформируй доп. соглашение заново',
+      info: [['Сформировано', '12 сентября 2026, v.lutikov'], ['Подписант', 'Борисова М. А.'], ['Способ подписания', 'ЭДО']] },
+    { name: 'Договор купли-продажи', files: ['pdf', 'doc'], copy: 'Фотография', st: [['info', 'На подписании']],
+      info: [['Продавец', 'ООО «Юг-Авто», ИНН 6164123456'], ['Отправлен на подпись', '14 сентября 2026'], ['Ожидаем', 'Подпись продавца']] },
+    { name: 'Счет на оплату по ДКП', hint: 'Документ еще не загружен', upload: true },
+    { name: 'Акт приемки-передачи', files: ['pdf', 'doc'], st: [['warn', 'Заблокирован']],
+      hint: 'Станет доступен после оплаты по договору купли-продажи' },
+    { name: 'ЭПТС', hint: 'Документ еще не загружен', upload: true },
+    { name: 'СТС', copy: 'Фотография', info: [['Загружен', '16 сентября 2026, v.lutikov'], ['Экземпляр', 'Фотография']] },
+    { name: 'Счет на оплату аванса', files: ['pdf', 'doc'], st: [['muted', 'Ожидает оплаты']] }
+  ].map((d, i) => ({ ...d, id: i + 1, expanded: false }));
+
+  function docHtml(d) {
+    const toggleable = !!(d.info || d.hint || d.error);
+    const body = !d.expanded ? '' : `<div class="drow__body">
+        ${d.error ? `<div class="drow__err">${esc(d.error)}</div>` : ''}
+        ${d.hint ? `<div class="drow__hint">${esc(d.hint)}</div>` : ''}
+        ${d.info ? `<dl>${d.info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+        <div class="drow__links">
+          ${d.upload || d.copy ? '<button class="link" type="button" data-upload>Загрузить файл</button>' : ''}
+          ${d.error ? `<button class="link" type="button" data-toast="Документ «${esc(d.name)}» отправлен на формирование">Сформировать заново</button>` : ''}
+        </div>
+      </div>`;
+    const name = `${d.child ? CHILD_ICON : ''}<span>${esc(d.name)}${d.num ? ` <span class="muted">${esc(d.num)}</span>` : ''}</span>`;
+    const file = ext => d.files?.includes(ext)
+      ? `<button class="drow__file" type="button" data-doc-file="${ext}" data-doc="${d.id}" aria-label="Скачать ${ext.toUpperCase()}: ${esc(d.name)}" title="Скачать ${ext.toUpperCase()}">${fileBadge(ext)}</button>`
+      : '<span></span>';
+    return `<div class="drow${d.expanded ? ' is-expanded' : ''}" data-drow="${d.id}"${toggleable ? ' data-toggleable' : ''}>
+      <div class="drow__head">
+        <div class="drow__name">${name}</div>
+        ${file('pdf')}${file('doc')}
+        <span class="drow__copy">${d.copy ? esc(d.copy) : ''}</span>
+        <span class="drow__chips">${(d.st || []).map(([k, t]) => `<span class="st st--${k}">${esc(t)}</span>`).join('')}</span>
+        ${toggleable ? `<button class="drow__chev" type="button" data-drow-toggle="${d.id}" aria-expanded="${d.expanded}" aria-label="${d.expanded ? 'Свернуть' : 'Подробнее'}: ${esc(d.name)}">${SVG.chevron}</button>` : '<span></span>'}
+      </div>
+      ${body}
+    </div>`;
+  }
+  const docList = $('#docList');
+  const renderDocs = () => { docList.innerHTML = DOCS.map(docHtml).join(''); };
+  docList.addEventListener('click', e => {
+    const fileBtn = e.target.closest('[data-doc-file]');
+    if (fileBtn) {
+      const d = DOCS.find(x => x.id === +fileBtn.dataset.doc);
+      toast(`Скачивание: ${d.name} (${fileBtn.dataset.docFile.toUpperCase()})`);
+      return;
+    }
+    if (e.target.closest('[data-upload], [data-toast]')) return;
+    const row = e.target.closest('[data-toggleable]');
+    if (!row || !e.target.closest('.drow__head')) return;
+    const d = DOCS.find(x => x.id === +row.dataset.drow);
+    d.expanded = !d.expanded;
+    row.outerHTML = docHtml(d);
+    $(`[data-drow-toggle="${d.id}"]`, docList)?.focus();
+  });
+  renderDocs();
+
+  // Вкладки «Документы / Общая информация / Система скрытого мониторинга»
+  const ptabs = $$('[data-ptab]');
+  ptabs.forEach(t => t.addEventListener('click', () => {
+    ptabs.forEach(x => { x.classList.toggle('is-active', x === t); x.setAttribute('aria-selected', x === t); });
+    $$('[data-ppane]').forEach(p => { p.hidden = p.dataset.ppane !== t.dataset.ptab; });
+  }));
+
+  // Меню «⋮»
+  const kebabBtn = $('#kebabBtn'), kebabMenu = $('#kebabMenu');
+  const setKebab = open => { kebabMenu.hidden = !open; kebabBtn.setAttribute('aria-expanded', String(open)); };
+  kebabBtn.addEventListener('click', () => {
+    setKebab(kebabMenu.hidden);
+    if (!kebabMenu.hidden) kebabMenu.querySelector('button').focus();
+  });
+  kebabMenu.addEventListener('click', e => { if (e.target.closest('button')) { setKebab(false); kebabBtn.focus(); } });
+  document.addEventListener('mousedown', e => { if (!kebabMenu.hidden && !e.target.closest('.kebab')) setKebab(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !kebabMenu.hidden) { setKebab(false); kebabBtn.focus(); } }, true);
+
   /* ---------- Лента «События» ---------- */
   const MONTHS_SHORT = ['янв', 'февр', 'марта', 'апр', 'мая', 'июня', 'июля', 'авг', 'сент', 'окт', 'нояб', 'дек'];
   const fmtEvStamp = d => `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -910,6 +1105,7 @@
       </button>`).join('');
     box.hidden = !files.length;
     if ($('#emptyState')) $('#emptyState').hidden = !!files.length;
+    if ($('#uploadedBlock')) $('#uploadedBlock').hidden = !files.length;
     markActiveRow();
   }
 
