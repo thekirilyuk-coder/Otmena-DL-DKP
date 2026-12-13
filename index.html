@@ -340,6 +340,17 @@
   .modal__close:hover { background: var(--bg-2-hover); }
   @keyframes modalFade { from { opacity: 0; } }
   @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  .modal__dialog.is-step-archive { max-width: 575px; }
+  .modal__dialog.is-step-archive .modal__text { margin-top: 12px; }
+  .reasons { display: grid; gap: 28px; margin-top: 26px; border: 0; padding: 0; }
+  .reason { display: flex; align-items: center; gap: 16px; cursor: pointer; font-size: 17px; line-height: 24px; }
+  .reason input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .reason__mark { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #eef0f3; display: grid; place-items: center; transition: background .15s; }
+  .reason:hover .reason__mark { background: var(--bg-2-hover); }
+  .reason input:checked + .reason__mark { background: var(--yellow); }
+  .reason input:checked + .reason__mark::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .reason input:focus-visible + .reason__mark { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .reasons__err { margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--red); }
   .chip--red { background: #fde0e0; }
   body.is-locked { overflow: hidden; }
 
@@ -546,17 +557,7 @@
 </div>
 
 <div class="modal" id="confirmModal" hidden>
-  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-    <h2 class="modal__title" id="confirmTitle">Смена статуса</h2>
-    <p class="modal__text" id="confirmText"></p>
-    <div class="modal__foot">
-      <button class="btn btn--flat" type="button" data-modal-no>Нет</button>
-      <button class="btn btn--primary" type="button" data-modal-yes>Да</button>
-    </div>
-    <button class="modal__close" type="button" data-modal-no aria-label="Закрыть">
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </button>
-  </div>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"></div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -992,44 +993,92 @@
     askRefusal(item.textContent.trim());
   });
 
-  // Поп-ап «Смена статуса»
+  // Поп-ап отказа: шаг 1 «Смена статуса» → шаг 2 «Перевести сделку в архив?»
+  const REFUSALS = {
+    'Отказ Клиента': { who: 'клиента', reasons: ['Поменялась стоимость авто', 'Захотел другую машину'] },
+    'Отказ Лизингодателя': { who: 'лизингодателя', reasons: ['Отрицательное решение по сделке', 'Не подтвердились данные клиента'] }
+  };
+  const CLOSE_X = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const modal = $('#confirmModal');
-  let modalReturn = null, modalStatus = '';
-  function askRefusal(status) {
-    modalStatus = status;
+  const dialog = $('.modal__dialog', modal);
+  const flow = { status: '', step: '', reason: '' };
+
+  function renderModal() {
     const stage = $('#stageChip').textContent.trim();
-    $('#confirmText').textContent = `Вы уверены, что для стадии «${stage}» хотите сменить статус на «${status}»?`;
-    modalReturn = kebabBtn;
+    const r = REFUSALS[flow.status];
+    dialog.classList.toggle('is-step-archive', flow.step === 'archive');
+    dialog.innerHTML = flow.step === 'confirm' ? `
+      <h2 class="modal__title" id="modalTitle">Смена статуса</h2>
+      <p class="modal__text" id="modalText">Вы уверены, что для стадии «${esc(stage)}» хотите сменить статус на «${esc(flow.status)}»?</p>
+      <div class="modal__foot">
+        <button class="btn btn--flat" type="button" data-modal-no>Нет</button>
+        <button class="btn btn--primary" type="button" data-modal-yes>Да</button>
+      </div>
+      <button class="modal__close" type="button" data-modal-no aria-label="Закрыть">${CLOSE_X}</button>` : `
+      <h2 class="modal__title" id="modalTitle">Перевести сделку в архив?</h2>
+      <p class="modal__text" id="modalText">Укажи причину отказа ${r.who}</p>
+      <fieldset class="reasons">
+        <legend class="sr-only">Причина отказа</legend>
+        ${r.reasons.map(t => `<label class="reason">
+          <input type="radio" name="refusalReason" value="${esc(t)}"${t === flow.reason ? ' checked' : ''}>
+          <span class="reason__mark"></span><span>${esc(t)}</span>
+        </label>`).join('')}
+      </fieldset>
+      <div class="reasons__err" id="reasonErr" hidden>Выбери причину отказа</div>
+      <div class="modal__foot">
+        <button class="btn btn--flat" type="button" data-modal-no>Не переводить</button>
+        <button class="btn btn--primary" type="button" data-modal-archive>Перевести</button>
+      </div>
+      <button class="modal__close" type="button" data-modal-no aria-label="Закрыть">${CLOSE_X}</button>`;
+    (flow.step === 'confirm' ? $('[data-modal-yes]', dialog) : $('input[name="refusalReason"]', dialog)).focus();
+  }
+  function askRefusal(status) {
+    Object.assign(flow, { status, step: 'confirm', reason: '' });
     modal.hidden = false;
     document.body.classList.add('is-locked');
-    $('[data-modal-yes]', modal).focus();
+    renderModal();
   }
   function closeModal() {
     modal.hidden = true;
     document.body.classList.remove('is-locked');
-    modalReturn?.focus();
+    kebabBtn.focus();
   }
-  function applyRefusal(status) {
+  function applyRefusal(status, reason) {
     const chip = $('#refusalChip');
     chip.textContent = status;
     chip.hidden = false;
+    $('#stageChip').textContent = 'Архив';
     const nextBtn = $('.proj__stage .btn--primary');
     nextBtn.disabled = true;
-    nextBtn.title = `Проект в статусе «${status}»`;
-    EVENTS.unshift({ id: Math.max(...EVENTS.map(e => e.id)) + 1, kind: 'system', title: 'Статус изменен', sub: status, user: USER_LOGIN, at: new Date(), expanded: false });
+    nextBtn.title = 'Сделка в архиве';
+    EVENTS.unshift({ id: Math.max(...EVENTS.map(e => e.id)) + 1, kind: 'system', title: 'Сделка переведена в архив', sub: status,
+      user: USER_LOGIN, at: new Date(), details: [['Причина', reason]], expanded: false });
     renderEvents();
-    toast(`Статус изменен на «${status}»`);
+    toast('Сделка переведена в архив');
   }
+  modal.addEventListener('change', e => {
+    if (e.target.name !== 'refusalReason') return;
+    flow.reason = e.target.value;
+    $('#reasonErr').hidden = true;
+  });
   modal.addEventListener('click', e => {
     if (e.target === modal || e.target.closest('[data-modal-no]')) { closeModal(); return; }
-    if (e.target.closest('[data-modal-yes]')) { closeModal(); applyRefusal(modalStatus); }
+    if (e.target.closest('[data-modal-yes]')) { flow.step = 'archive'; renderModal(); return; }
+    if (e.target.closest('[data-modal-archive]')) {
+      if (!flow.reason) { $('#reasonErr').hidden = false; return; }
+      closeModal();
+      applyRefusal(flow.status, flow.reason);
+    }
   });
   document.addEventListener('keydown', e => {
     if (modal.hidden) return;
     if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeModal(); return; }
-    if (e.key === 'Tab') { // фокус не уходит из поп-апа
-      const items = $$('button', modal);
-      const i = items.indexOf(document.activeElement);
+    if (e.key === 'Tab') { // фокус не уходит из поп-апа; группа радиокнопок — одна остановка
+      const radios = $$('input[name="refusalReason"]', dialog);
+      const radioStop = radios.find(r => r.checked) || radios[0];
+      const items = [...$$('button, input', dialog)].filter(el => el.type !== 'radio' || el === radioStop);
+      const cur = document.activeElement.type === 'radio' ? radioStop : document.activeElement;
+      const i = items.indexOf(cur);
       const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
       e.preventDefault();
       items[next].focus();
