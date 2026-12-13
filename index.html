@@ -343,12 +343,12 @@
   .modal__dialog.is-step-archive { max-width: 575px; }
   .modal__dialog.is-step-archive .modal__text { margin-top: 12px; }
   .reasons { display: grid; gap: 28px; margin-top: 26px; border: 0; padding: 0; }
-  .reason { display: flex; align-items: center; gap: 16px; cursor: pointer; font-size: 17px; line-height: 24px; }
+  .reason { position: relative; display: flex; align-items: center; gap: 16px; cursor: pointer; font-size: 17px; line-height: 24px; }
   .reason input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .reason__mark { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #eef0f3; display: grid; place-items: center; transition: background .15s; }
   .reason:hover .reason__mark { background: var(--bg-2-hover); }
   .reason input:checked + .reason__mark { background: var(--yellow); }
-  .reason input:checked + .reason__mark::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .reason input:checked + .reason__mark::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #000; }
   .reason input:focus-visible + .reason__mark { outline: 2px solid var(--blue); outline-offset: 2px; }
   .reasons__err { margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--red); }
   .chip--red { background: #fde0e0; }
@@ -371,6 +371,25 @@
   .af__intro b { color: var(--text); font-weight: 600; }
   .btn--primary:disabled { pointer-events: none; }
   .modal__dialog.is-step-combo { max-width: 600px; }
+
+  /* Форма «Перенос сделки в архив» в правой колонке (вариант 2) */
+  .arch__title { font-size: 20px; line-height: 28px; font-weight: 700; }
+  .arch__q { margin: 28px 0 16px; font-size: 17px; line-height: 24px; font-weight: 600; }
+  .who { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #dcdfe3; border-radius: 12px; margin: 0; padding: 0; }
+  .who .reason { padding: 14px 16px; font-size: 15px; }
+  .who .reason + .reason { border-left: 1px solid #dcdfe3; }
+  .arch .reasons { margin-top: 0; gap: 14px; }
+  .arch .reason { font-size: 15px; line-height: 20px; gap: 14px; }
+  .arch .reason__mark { width: 26px; height: 26px; }
+  .arch .reason input:checked + .reason__mark::after { width: 10px; height: 10px; }
+  .arch__other { position: relative; margin-top: 16px; }
+  .arch__other textarea { display: block; width: 100%; min-height: 128px; padding: 14px 16px 30px; border: 1px solid transparent; border-radius: 16px; background: var(--bg-2); font: inherit; font-size: 15px; line-height: 22px; color: var(--text); resize: none; outline: none; transition: background .15s, border-color .15s; }
+  .arch__other textarea::placeholder { color: var(--text-2); }
+  .arch__other textarea:hover { background: var(--bg-2-hover); }
+  .arch__other textarea:focus { background: #fff; border-color: var(--blue); }
+  .arch__other.is-error textarea { border-color: var(--red); }
+  .arch__count { position: absolute; right: 16px; bottom: 10px; font-size: 13px; line-height: 18px; color: var(--muted); pointer-events: none; }
+  .arch__err { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--red); }
 
   /* Подменю причин (вариант 4) */
   .kebab__menu .select__opt.is-back { gap: 8px; justify-content: flex-start; color: var(--muted); font-size: 13px; padding-top: 8px; padding-bottom: 8px; }
@@ -1032,7 +1051,7 @@
   /* ---------- Перевод сделки в архив: 4 варианта ---------- */
   const VARIANTS = {
     1: ['Поп-ап с причиной', 'Меню → поп-ап, причина радиокнопкой'],
-    2: ['Форма в правой колонке', 'Меню → вкладка справа рядом с «Событиями»'],
+    2: ['Форма в правой колонке', '⋮ → «Отправить в архив» → форма во вкладке справа'],
     3: ['Один поп-ап: кто и почему', 'Меню → поп-ап с инициатором, причиной и комментарием'],
     4: ['Быстро из меню + отмена', 'Причина выбирается в подменю, отмена в течение 6 секунд']
   };
@@ -1040,7 +1059,8 @@
     'Отказ Клиента': { who: 'клиента', short: 'Клиент', reasons: ['Поменялась стоимость авто', 'Захотел другую машину'] },
     'Отказ Лизингодателя': { who: 'лизингодателя', short: 'Лизингодатель', reasons: ['Отрицательное решение по сделке', 'Не подтвердились данные клиента'] }
   };
-  const OTHER = 'Другая причина';
+  const OTHER = 'Другое';
+  const OTHER_MAX = 123; // лимит свободного текста, как в макете
   const CLOSE_X = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const flow = { status: '', step: '', reason: '', comment: '' };
   let variant = /^#v[1-4]$/.test(location.hash) ? +location.hash[2] : 1;
@@ -1058,6 +1078,8 @@
       kebabMenu.innerHTML = `<button class="select__opt is-back" type="button" role="menuitem" data-kb-back>${SVG.chevron}${esc(sub)}</button>
         <div class="kebab__sep"></div>
         ${REFUSALS[sub].reasons.map(r => item(`data-quick="${esc(sub)}" data-reason="${esc(r)}"`, r)).join('')}`;
+    } else if (variant === 2) {
+      kebabMenu.innerHTML = item('data-archive-panel', 'Отправить в архив');
     } else if (variant === 3) {
       kebabMenu.innerHTML = item('data-archive-open', 'Перевести в архив');
     } else {
@@ -1077,11 +1099,11 @@
     const quick = e.target.closest('[data-quick]');
     if (quick) { setKebab(false); kebabBtn.focus(); quickArchive(quick.dataset.quick, quick.dataset.reason); return; }
     if (e.target.closest('[data-archive-open]')) { setKebab(false); openCombo(); return; }
+    if (e.target.closest('[data-archive-panel]')) { setKebab(false); openArchivePanel(); return; }
     const refusal = e.target.closest('[data-refusal]');
     if (!refusal) return;
     setKebab(false);
-    if (variant === 2) openArchivePanel(refusal.dataset.refusal);
-    else askRefusal(refusal.dataset.refusal);
+    askRefusal(refusal.dataset.refusal);
   });
   document.addEventListener('mousedown', e => { if (!kebabMenu.hidden && !e.target.closest('.kebab')) setKebab(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !kebabMenu.hidden) { setKebab(false); kebabBtn.focus(); } }, true);
@@ -1108,7 +1130,7 @@
       </label>
     </div>`;
   }
-  const syncSubmit = () => $$('[data-af-submit]').forEach(b => { b.disabled = !afValid(); });
+  const syncSubmit = () => $$('[data-af-submit]:not([data-af-soft])').forEach(b => { b.disabled = !afValid(); });
   function rerenderForm(focusSel) {
     const root = !modal.hidden ? dialog : panel;
     if (!modal.hidden) renderModal(); else if (panelState.mode === 'archive') renderArchivePanel();
@@ -1123,36 +1145,75 @@
     }
     const why = e.target.closest('[data-af-reason]');
     if (why) { flow.reason = why.dataset.afReason; rerenderForm(`[data-af-reason="${why.dataset.afReason}"]`); return; }
-    if (e.target.closest('[data-af-submit]') && afValid()) {
-      const { status, reason, comment } = flow;
+    if (e.target.closest('[data-af-submit]')) {
+      if (!afValid()) { showArchiveError(); return; }
+      const { status, reason } = flow, comment = flow.comment.trim();
       if (!modal.hidden) closeModal(); else closePanel();
-      applyRefusal(status, reason, comment.trim());
+      // «Другое»: причиной в событии становится сам текст
+      if (reason === OTHER) applyRefusal(status, comment);
+      else applyRefusal(status, reason, comment);
     }
   });
   document.addEventListener('change', e => {
+    if (e.target.name === 'afWho') {
+      Object.assign(flow, { status: e.target.value, reason: '', comment: '' });
+      rerenderForm(`input[name="afWho"][value="${e.target.value}"]`);
+      return;
+    }
     if (e.target.name !== 'afReason') return;
     flow.reason = e.target.value;
-    rerenderForm(`input[name="afReason"][value="${e.target.value}"]`);
+    rerenderForm(flow.reason === OTHER && panelState.mode === 'archive' && modal.hidden
+      ? '[data-af-comment]' : `input[name="afReason"][value="${e.target.value}"]`);
   });
   document.addEventListener('input', e => {
     if (!e.target.matches('[data-af-comment]')) return;
     flow.comment = e.target.value;
+    const count = e.target.parentNode.querySelector('[data-af-count]');
+    if (count) count.textContent = `${flow.comment.length}/${OTHER_MAX}`;
+    if (flow.comment.trim()) { e.target.parentNode.classList.remove('is-error'); $('#archErr') && ($('#archErr').hidden = true); }
     syncSubmit();
   });
 
-  // Вариант 2: форма во вкладке правой колонки
-  function openArchivePanel(status) {
-    Object.assign(flow, { status, reason: '', comment: '' });
+  // Вариант 2: форма «Перенос сделки в архив» во вкладке правой колонки
+  function openArchivePanel() {
+    Object.assign(flow, { status: 'Отказ Клиента', reason: '', comment: '' });
     if (panelState.mode === 'archive') { renderArchivePanel(); setSideTab('panel'); }
     else openPanel('archive');
-    $('input[name="afReason"]', panel)?.focus();
+    $('input[name="afWho"]:checked', panel)?.focus();
   }
   function renderArchivePanel() {
-    panelTitle.textContent = 'Перевод в архив';
-    panelBody.innerHTML = `<p class="af__intro">Сделка <b>AAA00000899</b> на стадии «${esc($('#stageChip').textContent.trim())}» будет переведена в архив</p>${archiveFormHtml('radio')}`;
-    panelFoot.innerHTML = `<button class="btn btn--primary" type="button" data-af-submit>Перевести в архив</button>
-      <button class="btn btn--secondary" type="button" data-close-panel>Отменить</button>`;
-    syncSubmit();
+    const radio = (name, value, text) => `<label class="reason">
+        <input type="radio" name="${name}" value="${esc(value)}"${(name === 'afWho' ? flow.status : flow.reason) === value ? ' checked' : ''}>
+        <span class="reason__mark"></span><span>${esc(text)}</span>
+      </label>`;
+    const other = flow.reason === OTHER;
+    panelTitle.textContent = 'Перенести в архив';
+    panelBody.innerHTML = `<div class="arch">
+      <h3 class="arch__title">Перенос сделки в архив</h3>
+      <div class="arch__q" id="archWho">Кто отказался?</div>
+      <fieldset class="who" aria-labelledby="archWho">
+        ${Object.keys(REFUSALS).map(st => radio('afWho', st, REFUSALS[st].short)).join('')}
+      </fieldset>
+      <div class="arch__q" id="archWhy">Укажи причину отказа</div>
+      <fieldset class="reasons" aria-labelledby="archWhy">
+        ${[...REFUSALS[flow.status].reasons, OTHER].map(t => radio('afReason', t, t)).join('')}
+      </fieldset>
+      ${other ? `<div class="arch__other">
+        <textarea data-af-comment maxlength="${OTHER_MAX}" placeholder="Напиши, что случилось" aria-label="Что случилось">${esc(flow.comment)}</textarea>
+        <span class="arch__count" data-af-count aria-hidden="true">${flow.comment.length}/${OTHER_MAX}</span>
+      </div>` : ''}
+      <div class="arch__err" id="archErr" role="alert" hidden></div>
+    </div>`;
+    panelFoot.innerHTML = `<button class="btn btn--primary" type="button" data-af-submit data-af-soft>Перенести в архив</button>
+      <button class="btn btn--flat" type="button" data-close-panel>Отменить</button>`;
+  }
+  function showArchiveError() {
+    const err = $('#archErr', panel);
+    if (!err) return;
+    err.textContent = !flow.reason ? 'Выбери причину отказа' : 'Напиши, что случилось';
+    err.hidden = false;
+    const other = $('.arch__other', panel);
+    if (flow.reason && other) { other.classList.add('is-error'); $('textarea', other).focus(); }
   }
 
   // Вариант 4: сразу в архив, с возможностью отменить

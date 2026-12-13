@@ -15,7 +15,7 @@ const PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 const CLIP = {
   menu: { x: 300, y: 250, width: 800, height: 600 },
   popup: { x: 320, y: 115, width: 800, height: 600 },
-  panel: { x: 640, y: 110, width: 800, height: 600 },
+  panel: { x: 640, y: 110, width: 800, height: 680 },
   result: { x: 0, y: 230, width: 1440, height: 600 }
 };
 
@@ -32,15 +32,15 @@ const VARIANTS = [
     ]
   },
   {
-    n: 2, title: 'Форма в правой колонке', desc: 'Форма открывается вкладкой рядом с «Событиями», страница остается видна.',
-    clicks: '4 клика · комментарий по желанию',
-    pros: ['Документы и события видны при заполнении', 'Есть комментарий и «Другая причина»'],
+    n: 2, title: 'Форма в правой колонке', desc: 'В меню один пункт. Форма открывается вкладкой рядом с «Событиями», страница остается видна.',
+    clicks: '4 клика · при «Другое» — свой текст',
+    pros: ['Документы и события видны при заполнении', '«Другое» со свободным текстом'],
     cons: ['Форма в узкой колонке', '«События» уходят на вторую вкладку'],
     steps: [
-      { cap: '⋮ → «Отказ Клиента»', clip: 'menu', run: async p => { await p.click('#kebabBtn'); await p.hover('[data-refusal="Отказ Клиента"]'); } },
-      { cap: 'Вкладка «Перевод в архив» справа', clip: 'panel', run: async p => {
-        await p.click('[data-refusal="Отказ Клиента"]'); await p.waitForTimeout(300);
-        await p.click('text=Поменялась стоимость авто'); await p.fill('[data-af-comment]', 'Клиент нашел предложение дешевле'); await p.hover('[data-af-submit]'); } },
+      { cap: '⋮ → «Отправить в архив»', clip: 'menu', run: async p => { await p.click('#kebabBtn'); await p.hover('[data-archive-panel]'); } },
+      { cap: 'Кто отказался, причина или «Другое»', clip: 'panel', run: async p => {
+        await p.click('[data-archive-panel]'); await p.waitForTimeout(300);
+        await p.click('.arch .reason:has-text("Другое")'); await p.keyboard.type('Клиент нашел предложение дешевле'); await p.hover('[data-af-submit]'); } },
       { cap: 'Вкладка закрылась, сделка в архиве', clip: 'result', run: async p => { await p.click('[data-af-submit]'); } }
     ]
   },
