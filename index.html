@@ -230,8 +230,8 @@
   .btn--primary:disabled { background: #feeea2; color: rgba(51, 51, 51, .42); cursor: default; }
   .btn--icon { width: 42px; padding: 0; color: var(--blue); }
   .kebab { position: relative; }
-  .kebab__menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 280px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 8px 32px rgba(0, 0, 0, .16); }
-  .kebab__menu .select__opt.is-danger { color: var(--red); }
+  .kebab__menu { position: absolute; left: -16px; top: calc(100% + 8px); z-index: 20; min-width: 180px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .08); }
+  .kebab__menu .select__opt { padding: 12px 14px; font-size: 15px; line-height: 20px; white-space: nowrap; }
 
 
   .seg__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
@@ -335,6 +335,7 @@
   @media (max-width: 1100px) {
     .layout { flex-direction: column; }
     .main { min-width: 0; border-right: 0; border-bottom: 1px solid var(--border); }
+    .kebab__menu { left: auto; right: 0; }
     .side { position: static; width: 100%; flex: none; max-height: none; }
   }
   @media (max-width: 640px) {
@@ -457,9 +458,8 @@
             <div class="kebab">
               <button class="btn btn--secondary btn--icon" type="button" id="kebabBtn" aria-label="Еще действия" aria-haspopup="menu" aria-expanded="false"><svg width="4" height="16" viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.6" fill="currentColor"/><circle cx="2" cy="8" r="1.6" fill="currentColor"/><circle cx="2" cy="14" r="1.6" fill="currentColor"/></svg></button>
               <div class="kebab__menu" id="kebabMenu" role="menu" hidden>
-                <button class="select__opt" type="button" role="menuitem" data-toast="Проект возвращен на предыдущую стадию">Вернуть на предыдущую стадию</button>
-                <button class="select__opt" type="button" role="menuitem" data-toast="История изменений откроется в новой вкладке">История изменений</button>
-                <button class="select__opt is-danger" type="button" role="menuitem" data-toast="Отмена ДЛ/ДКП: раздел в разработке">Отменить ДЛ/ДКП</button>
+                <button class="select__opt" type="button" role="menuitem" data-refusal="client">Отказ Клиента</button>
+                <button class="select__opt" type="button" role="menuitem" data-refusal="lessor">Отказ Лизингодателя</button>
               </div>
             </div>
           </div>
@@ -952,7 +952,14 @@
     setKebab(kebabMenu.hidden);
     if (!kebabMenu.hidden) kebabMenu.querySelector('button').focus();
   });
-  kebabMenu.addEventListener('click', e => { if (e.target.closest('button')) { setKebab(false); kebabBtn.focus(); } });
+  kebabMenu.addEventListener('click', e => {
+    const item = e.target.closest('[data-refusal]');
+    if (!item) return;
+    setKebab(false);
+    kebabBtn.focus();
+    // Сценарии отказа пока не реализованы — здесь будет их запуск
+    toast(`${item.textContent}: оформление в разработке`);
+  });
   document.addEventListener('mousedown', e => { if (!kebabMenu.hidden && !e.target.closest('.kebab')) setKebab(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !kebabMenu.hidden) { setKebab(false); kebabBtn.focus(); } }, true);
 
