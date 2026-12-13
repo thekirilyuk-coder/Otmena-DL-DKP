@@ -269,6 +269,13 @@
   .drow__body dd { margin: 0; }
   .drow__links { display: flex; gap: 20px; margin-top: 14px; }
   .drow__links .link { font-size: 13px; }
+  .link--danger { color: var(--red); }
+  .link--danger:hover { color: #c91616; }
+  .st--cancel { background: #fde0e0; }
+  .modal__dialog.is-step-unsign { max-width: 575px; }
+  .unsign__doc { margin-top: 12px; font-size: 16px; line-height: 24px; }
+  .unsign__warn { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #fff4e5; font-size: 14px; line-height: 20px; }
+  .unsign__warn b { font-weight: 600; }
   .uploaded { margin-top: 32px; }
 
   /* ---------- Лента событий (правая колонка) ---------- */
@@ -996,15 +1003,23 @@
     { name: 'Счет на оплату аванса', files: ['pdf', 'doc'], st: [['muted', 'Ожидает оплаты']] }
   ].map((d, i) => ({ ...d, id: i + 1, expanded: false }));
 
+  /* ---------- Отмена подписания документа ---------- */
+  const SIGN_STATUSES = ['Подписан', 'На подписании'];
+  const signStatus = d => (d.st || []).map(([, t]) => t).find(t => SIGN_STATUSES.includes(t)) || '';
+  const UNSIGN_REASONS = ['Ошибка в документе', 'Изменились условия сделки', 'Другое'];
+
   function docHtml(d) {
-    const toggleable = !!(d.info || d.hint || d.error);
+    const toggleable = !!(d.info || d.hint || d.error || d.unsigned);
     const body = !d.expanded ? '' : `<div class="drow__body">
         ${d.error ? `<div class="drow__err">${esc(d.error)}</div>` : ''}
         ${d.hint ? `<div class="drow__hint">${esc(d.hint)}</div>` : ''}
-        ${d.info ? `<dl>${d.info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+        ${d.info || d.unsigned ? `<dl>${[...(d.unsigned ? [['Подписание отменено', `${fmtStamp(d.unsigned.at)}, ${d.unsigned.user}`], ['Причина отмены', d.unsigned.reason]] : []), ...(d.info || [])]
+          .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
         <div class="drow__links">
           ${d.upload || d.copy ? '<button class="link" type="button" data-upload>Загрузить файл</button>' : ''}
           ${d.error ? `<button class="link" type="button" data-toast="Документ «${esc(d.name)}» отправлен на формирование">Сформировать заново</button>` : ''}
+          ${signStatus(d) ? `<button class="link link--danger" type="button" data-unsign="${d.id}">Отменить подписание</button>` : ''}
+          ${d.unsigned ? `<button class="link" type="button" data-resign="${d.id}">Отправить на подписание заново</button>` : ''}
         </div>
       </div>`;
     const name = `${d.child ? CHILD_ICON : ''}<span>${esc(d.name)}${d.num ? ` <span class="muted">${esc(d.num)}</span>` : ''}</span>`;
@@ -1031,6 +1046,10 @@
       toast(`Скачивание: ${d.name} (${fileBtn.dataset.docFile.toUpperCase()})`);
       return;
     }
+    const unsign = e.target.closest('[data-unsign]');
+    if (unsign) { openUnsign(+unsign.dataset.unsign, unsign); return; }
+    const resign = e.target.closest('[data-resign]');
+    if (resign) { sendToSign(+resign.dataset.resign); return; }
     if (e.target.closest('[data-upload], [data-toast]')) return;
     const row = e.target.closest('[data-toggleable]');
     if (!row || !e.target.closest('.drow__head')) return;
@@ -1236,7 +1255,79 @@
   // Поп-ап: варианты 1 и 3
   const modal = $('#confirmModal');
   const dialog = $('.modal__dialog', modal);
+  function renderUnsign(initial) {
+    const d = DOCS.find(x => x.id === flow.docId);
+    const signed = flow.signStatus === 'Подписан';
+    const other = flow.reason === 'Другое';
+    dialog.className = 'modal__dialog is-step-unsign';
+    dialog.innerHTML = `
+      <h2 class="modal__title" id="modalTitle">Отменить подписание?</h2>
+      <p class="unsign__doc" id="modalText">${esc(d.name)}${d.num ? ` ${esc(d.num)}` : ''} · <span class="st ${signed ? 'st--ok' : 'st--info'}">${esc(flow.signStatus)}</span></p>
+      <div class="unsign__warn">${signed
+        ? '<b>Документ уже подписан.</b> Подпись будет аннулирована, документ нужно будет подписать заново.'
+        : '<b>Документ на подписании.</b> Подписант больше не сможет его подписать, документ нужно будет отправить заново.'}</div>
+      <div class="arch">
+        <div class="arch__q" id="unsignWhy">Укажи причину отмены</div>
+        <fieldset class="reasons" aria-labelledby="unsignWhy">
+          ${UNSIGN_REASONS.map(t => `<label class="reason">
+            <input type="radio" name="unReason" value="${esc(t)}"${t === flow.reason ? ' checked' : ''}>
+            <span class="reason__mark"></span><span>${esc(t)}</span>
+          </label>`).join('')}
+        </fieldset>
+        ${other ? `<div class="arch__other">
+          <textarea data-un-comment maxlength="${OTHER_MAX}" placeholder="Напиши, что случилось" aria-label="Что случилось">${esc(flow.comment)}</textarea>
+          <span class="arch__count" data-un-count aria-hidden="true">${flow.comment.length}/${OTHER_MAX}</span>
+        </div>` : ''}
+        <div class="arch__err" id="unsignErr" role="alert" hidden></div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--flat" type="button" data-modal-no>Не отменять</button>
+        <button class="btn btn--primary" type="button" data-unsign-submit>Отменить подписание</button>
+      </div>
+      <button class="modal__close" type="button" data-modal-no aria-label="Закрыть">${CLOSE_X}</button>`;
+    if (initial) $('input[name="unReason"]', dialog).focus();
+  }
+  function openUnsign(docId, from) {
+    const d = DOCS.find(x => x.id === docId);
+    Object.assign(flow, { step: 'unsign', docId, signStatus: signStatus(d), reason: '', comment: '', returnFocus: from });
+    showModal();
+  }
+  function applyUnsign() {
+    const d = DOCS.find(x => x.id === flow.docId);
+    const reason = flow.reason === 'Другое' ? flow.comment.trim() : flow.reason;
+    d.st = d.st.map(([k, t]) => SIGN_STATUSES.includes(t) ? ['cancel', 'Подписание отменено'] : [k, t]);
+    d.unsigned = { at: new Date(), user: USER_LOGIN, reason, prev: flow.signStatus };
+    d.expanded = true;
+    $(`[data-drow="${d.id}"]`, docList).outerHTML = docHtml(d);
+    EVENTS.unshift({ id: Math.max(...EVENTS.map(e => e.id)) + 1, kind: 'system', title: 'Подписание отменено', added: true,
+      sub: `${d.name}${d.num ? ` ${d.num}` : ''}`, user: USER_LOGIN, at: new Date(),
+      details: [['Было', flow.signStatus], ['Причина', reason]], expanded: false });
+    renderEvents();
+    toast(`Подписание отменено: ${d.name}`);
+    $(`[data-resign="${d.id}"]`, docList)?.focus();
+  }
+  function sendToSign(docId) {
+    const d = DOCS.find(x => x.id === docId);
+    d.st = d.st.map(([k, t]) => t === 'Подписание отменено' ? ['info', 'На подписании'] : [k, t]);
+    d.unsigned = null;
+    $(`[data-drow="${d.id}"]`, docList).outerHTML = docHtml(d);
+    EVENTS.unshift({ id: Math.max(...EVENTS.map(e => e.id)) + 1, kind: 'system', title: 'Документ отправлен на подписание', added: true,
+      sub: `${d.name}${d.num ? ` ${d.num}` : ''}`, user: USER_LOGIN, at: new Date(), expanded: false });
+    renderEvents();
+    toast(`Отправлено на подписание: ${d.name}`);
+    $(`[data-unsign="${d.id}"]`, docList)?.focus();
+  }
+  function showUnsignError() {
+    const err = $('#unsignErr', dialog);
+    err.textContent = !flow.reason ? 'Выбери причину отмены' : 'Напиши, что случилось';
+    err.hidden = false;
+    const other = $('.arch__other', dialog);
+    if (flow.reason && other) { other.classList.add('is-error'); $('textarea', other).focus(); }
+  }
+
   function renderModal(initial = false) {
+    if (flow.step === 'unsign') { renderUnsign(initial); return; }
+    dialog.className = 'modal__dialog';
     const stage = $('#stageChip').textContent.trim();
     const r = REFUSALS[flow.status];
     dialog.classList.toggle('is-step-archive', flow.step === 'archive');
@@ -1294,7 +1385,8 @@
   function closeModal() {
     modal.hidden = true;
     document.body.classList.remove('is-locked');
-    kebabBtn.focus();
+    (flow.returnFocus && document.contains(flow.returnFocus) ? flow.returnFocus : kebabBtn).focus();
+    flow.returnFocus = null;
   }
 
   // Результат перевода в архив — общий для всех вариантов; возвращает функцию отмены
@@ -1331,6 +1423,24 @@
     renderEvents();
   }
 
+  modal.addEventListener('change', e => {
+    if (e.target.name !== 'unReason') return;
+    flow.reason = e.target.value;
+    renderUnsign(false);
+    (flow.reason === 'Другое' ? $('[data-un-comment]', dialog) : $(`input[name="unReason"][value="${flow.reason}"]`, dialog)).focus();
+  });
+  modal.addEventListener('input', e => {
+    if (!e.target.matches('[data-un-comment]')) return;
+    flow.comment = e.target.value;
+    $('[data-un-count]', dialog).textContent = `${flow.comment.length}/${OTHER_MAX}`;
+    if (flow.comment.trim()) { e.target.parentNode.classList.remove('is-error'); $('#unsignErr', dialog).hidden = true; }
+  });
+  modal.addEventListener('click', e => {
+    if (!e.target.closest('[data-unsign-submit]')) return;
+    if (!flow.reason || (flow.reason === 'Другое' && !flow.comment.trim())) { showUnsignError(); return; }
+    closeModal();
+    applyUnsign();
+  });
   modal.addEventListener('change', e => {
     if (e.target.name !== 'refusalReason') return;
     flow.reason = e.target.value;
