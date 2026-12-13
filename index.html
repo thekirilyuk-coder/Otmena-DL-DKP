@@ -1033,7 +1033,8 @@
     (flow.step === 'confirm' ? $('[data-modal-yes]', dialog) : $('input[name="refusalReason"]', dialog)).focus();
   }
   function askRefusal(status) {
-    Object.assign(flow, { status, step: 'confirm', reason: '' });
+    // «Отказ Клиента» сразу ведет к выбору причины, остальные отказы — сначала подтверждение смены статуса
+    Object.assign(flow, { status, step: status === 'Отказ Клиента' ? 'archive' : 'confirm', reason: '' });
     modal.hidden = false;
     document.body.classList.add('is-locked');
     renderModal();
