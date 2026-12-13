@@ -220,6 +220,54 @@
   .viewer__download { margin-left: 8px; }
   .viewer__page[hidden] + .viewer__download { margin-left: auto; }
 
+  /* ---------- Лента событий (правая колонка) ---------- */
+  .side { position: relative; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } }
+  .events { animation: fadeIn .2s ease-out; }
+  .events__filters { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 26px; }
+  .field--date { height: 44px; }
+  .field--date:focus-within { background: #fff; border-color: var(--blue); }
+  .field--date .field__label { top: 11px; }
+  .field--date.is-filled .field__label { top: 5px; font-size: 11px; line-height: 14px; }
+  .date__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+  .date__btn { position: absolute; inset: 0; width: 100%; border-radius: 8px; cursor: pointer; }
+  .date__btn:focus-visible { outline-offset: 0; }
+  .date__icon, .date__clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; color: var(--text-2); }
+  .date__icon { pointer-events: none; }
+  .date__clear { width: 24px; height: 24px; right: 9px; border-radius: 50%; place-items: center; display: grid; transition: background .15s; }
+  .date__clear:hover { background: var(--bg-2-hover); color: var(--text); }
+
+  .evlist { margin-top: 20px; }
+  .ev { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 18px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); }
+  .ev:last-child { border-bottom: 0; }
+  .ev__icon { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-2); display: grid; place-items: center; }
+  .ev__top { display: flex; align-items: center; gap: 20px; min-height: 24px; }
+  .ev__main { flex: 1; min-width: 0; }
+  .ev__title { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 22px; }
+  .ev__sub { margin-top: 4px; font-size: 15px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev__badge { height: 18px; padding: 0 5px; border-radius: 6px; background: var(--bg-2); font-size: 11px; line-height: 18px; color: var(--text); }
+  .ev__meta { flex: none; text-align: right; white-space: nowrap; }
+  .ev__user { font-size: 15px; line-height: 22px; }
+  .ev__date { font-size: 13px; line-height: 22px; color: var(--muted); }
+  .ev__user + .ev__date { margin-top: 4px; }
+  .ev__chev, .ev__slot { flex: none; width: 24px; height: 24px; }
+  .ev__chev { margin-left: 4px; border-radius: 6px; display: grid; place-items: center; color: #9a9ea5; transition: background .15s, color .15s; }
+  .ev__chev:hover { background: var(--bg-2); color: var(--text); }
+  .ev__chev svg { width: 20px; height: 20px; transition: transform .15s; }
+  .ev.is-expanded .ev__chev svg { transform: rotate(180deg); }
+  .ev[data-toggleable] .ev__top { cursor: pointer; }
+  .ev__more { grid-column: 2; margin-right: 48px; }
+  .ev__status { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .ev__dot { width: 8px; height: 8px; border-radius: 50%; background: #2fb24c; }
+  .ev__dot.is-bad { background: var(--red); }
+  .ev__note { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--bg-2); font-size: 13px; line-height: 21px; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .ev.is-expanded .ev__note { display: block; }
+  .ev__details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin-top: 12px; font-size: 13px; line-height: 18px; }
+  .ev__details dt { color: var(--muted); }
+  .ev__details dd { margin: 0; }
+  .events__empty { padding: 56px 0; text-align: center; color: var(--muted); font-size: 15px; }
+  .events__empty .link { display: inline-block; margin-top: 8px; }
+
   /* ---------- Всплывающее уведомление ---------- */
   .toast { position: fixed; left: 50%; bottom: 24px; z-index: 300; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #333; color: #fff; font-size: 14px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
@@ -235,6 +283,8 @@
     .main { padding: 20px 16px 40px; }
     .side { padding: 20px 16px; }
     .doc__head { padding-right: 0; }
+    .events__filters { grid-template-columns: 1fr; gap: 12px; }
+    .ev__more { margin-right: 0; }
     .frow { grid-template-columns: 40px minmax(0, 1fr); row-gap: 6px; }
     .frow__col + .frow__col { grid-column: 2; }
   }
@@ -245,7 +295,8 @@
   ШАБЛОН СТРАНИЦЫ TWork
   • Шапка, карточка компании, вкладки и две колонки уже готовы.
   • Контент вкладки кладётся в нужный блок <section data-pane="...">.
-  • Правая колонка пустая. Готовые кусочки, которые можно подключить одной кнопкой:
+  • В правой колонке по умолчанию лента «События» (данные — массив EVENTS в скрипте).
+    Панели ниже открываются вместо ленты, после закрытия лента возвращается:
       data-upload          — открывает панель «Загрузка файлов»
       data-open-team       — открывает «Проектную команду»
     Просмотр файла включается сам, если на странице есть список <div id="fileList"> и загружен файл.
@@ -329,9 +380,25 @@
     <section class="pane" data-pane="policies" hidden></section>
   </main>
 
-  <!-- Правая колонка: боковая панель (пустая, пока её не откроют) -->
+  <!-- Правая колонка: лента событий; панели (команда, загрузка, просмотр) открываются поверх неё -->
   <aside class="side">
-    <div class="panel" id="panel" aria-hidden="true">
+    <section class="events" id="events" aria-label="События">
+      <div class="panel__head"><div class="panel__tab">События</div></div>
+      <div class="events__filters">
+        <div id="evTypeSlot"></div>
+        <div class="field field--date" id="evDateField">
+          <span class="field__label">Дата</span>
+          <span class="select__value" id="evDateValue"></span>
+          <input type="date" class="date__input" id="evDate" tabindex="-1" aria-hidden="true">
+          <button type="button" class="date__btn" id="evDateBtn" aria-label="Фильтр по дате"></button>
+          <span class="date__icon" id="evDateIcon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="2" y="3.5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M2 8h18" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 11.5h2M10 11.5h2M13.5 11.5h2M6.5 15h2M10 15h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <button type="button" class="date__clear" id="evDateClear" aria-label="Сбросить дату" hidden><svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <div class="evlist" id="evList"></div>
+    </section>
+
+    <div class="panel" id="panel" aria-hidden="true" hidden>
       <div class="panel__head">
         <div class="panel__tab">
           <span id="panelTitle"></span>
@@ -413,6 +480,8 @@
     if (panelState.mode === mode && panelState.fileId === fileId) return;
     const switching = panel.classList.contains('is-open');
     discardDraft();
+    $('#events').hidden = true;
+    if (!switching) { panel.hidden = false; void panel.offsetWidth; }
     panelState.mode = mode;
     panelState.fileId = fileId;
     if (mode === 'upload') renderUploadPanel();
@@ -453,6 +522,8 @@
     panelState.fileId = null;
     panel.classList.remove('is-open');
     panel.setAttribute('aria-hidden', 'true');
+    panel.hidden = true;
+    $('#events').hidden = false;
     markActiveRow();
   }
 
@@ -629,7 +700,7 @@
     sel.querySelector('[data-select]').setAttribute('aria-expanded', String(open));
     if (open) (sel.querySelector('[aria-selected="true"]') || sel.querySelector('.select__opt'))?.focus();
   }
-  panelBody.addEventListener('keydown', e => {
+  document.addEventListener('keydown', e => {
     const opt = e.target.closest('.select__opt');
     if (!opt || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
@@ -672,6 +743,150 @@
       renderPanelFiles();
     }
   });
+
+  /* ---------- Лента «События» ---------- */
+  const MONTHS_SHORT = ['янв', 'февр', 'марта', 'апр', 'мая', 'июня', 'июля', 'авг', 'сент', 'окт', 'нояб', 'дек'];
+  const fmtEvStamp = d => `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const EV_ICONS = {
+    system: '<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><rect x="1" y="2" width="22" height="14" rx="2.5" fill="#c6c9ce"/><path d="M1 12h22v1.5a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 1 13.5z" fill="#8f949b"/><path d="M12 16v3.5M7.5 20h9" stroke="#a7abb1" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    meeting: '<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><rect x="1" y="3" width="22" height="16" rx="3" fill="#7fa3f3"/><rect x="1" y="7" width="22" height="4" fill="#4f7fe9"/><rect x="4" y="13.5" width="7" height="2.5" rx="1.25" fill="#fff"/></svg>',
+    chat: '<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><path d="M4 2h16a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H10l-5 4v-4H4a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z" fill="#5d8df0"/><path d="M6 7.5h12M6 11.5h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    'call-in': '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="#3d74ec"/><path d="M21 3l-5.5 5.5M15.5 4v4.5H20" stroke="#3d74ec" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    'call-out': '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="#22b04b"/><path d="M15.5 8.5 21 3M16.5 3H21v4.5" stroke="#22b04b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
+  };
+  const EV_GROUPS = [['', 'Все события'], ['call', 'Звонки'], ['chat', 'Переписка'], ['meeting', 'Встречи'], ['system', 'Статус проекта']];
+  const groupOf = kind => kind.startsWith('call') ? 'call' : kind;
+
+  const CLIENT_NOTE = 'Живёт в Ростове, хочет взять Ладу Гранту 2025 года. Выручка по словам клиента: 100 млн в год. 30 сотрудников, занимаются производством душевого оборудования';
+  const EVENTS = [
+    { kind: 'system', title: 'Авто передано', sub: 'Проект перешел на стадию обслуживания', at: new Date(2026, 8, 16, 11, 37) },
+    { kind: 'system', title: 'Маяк установлен', at: new Date(2026, 8, 16, 11, 37) },
+    { kind: 'meeting', title: 'SME Доставка Терминала', sub: '5-BFS54L8', user: 'i.petrova', at: new Date(2026, 7, 12, 18, 11),
+      status: { ok: true, text: 'Встреча состоялась', person: 'Аверин Максим' },
+      details: [['Адрес', 'г. Ростов-на-Дону, ул. Береговая, 8'], ['Время встречи', '12 августа, 17:30'], ['Представитель', 'Аверин Максим']] },
+    { kind: 'system', title: 'Финальная проверка пройдена', at: new Date(2026, 8, 16, 11, 37) },
+    { kind: 'chat', title: 'Переписка', sub: '** *** *** 12 56 • Борисова М. А.', user: 'v.lutikov', at: new Date(2026, 8, 16, 11, 37), note: CLIENT_NOTE,
+      details: [['Канал', 'WhatsApp'], ['Сообщений', '14']] },
+    { kind: 'call-in', title: 'Входящий звонок', duration: '00:15:17', sub: '** *** *** 12 56 • Борисова М. А.', user: 'v.lutikov', at: new Date(2026, 8, 16, 11, 37), note: CLIENT_NOTE,
+      details: [['Результат', 'Клиент заинтересован'], ['Следующий шаг', 'Отправить КП']] },
+    { kind: 'call-out', title: 'Исходящий звонок', duration: '00:15:17', sub: '** *** *** 12 56 • Борисова М. А.', user: 'v.lutikov', at: new Date(2026, 8, 16, 11, 37), note: CLIENT_NOTE,
+      details: [['Результат', 'Договорились о встрече'], ['Следующий шаг', 'Доставка терминала']] },
+    { kind: 'system', title: 'Проект создан', at: new Date(2026, 8, 16, 11, 37) }
+  ].map((e, i) => ({ ...e, id: i + 1, expanded: false }));
+
+  const evState = { group: '', date: '' };
+  const evRoot = $('#events');
+
+  function renderEvTypeSelect() {
+    const label = EV_GROUPS.find(([v]) => v === evState.group)[1];
+    $('#evTypeSlot').innerHTML = `<div class="select" data-ev-select>
+      <button type="button" class="field field--select${evState.group ? ' is-filled' : ''}" data-select aria-haspopup="listbox" aria-expanded="false">
+        <span class="field__label">Событие</span>
+        <span class="select__value">${evState.group ? esc(label) : ''}</span>
+        <span class="select__chev">${SVG.chevron}</span>
+      </button>
+      <div class="select__menu" role="listbox" aria-label="Событие" hidden>
+        ${EV_GROUPS.map(([v, t]) => `<button type="button" role="option" class="select__opt${v ? '' : ' is-muted'}" data-value="${v}" aria-selected="${v === evState.group}">${esc(t)}${v && v === evState.group ? SVG.check : ''}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function renderEvDate() {
+    const filled = !!evState.date;
+    $('#evDateField').classList.toggle('is-filled', filled);
+    $('#evDateIcon').hidden = filled;
+    $('#evDateClear').hidden = !filled;
+    if (filled) {
+      const [y, m, d] = evState.date.split('-').map(Number);
+      $('#evDateValue').textContent = `${d} ${MONTHS_GEN[m - 1]} ${y}`;
+    } else $('#evDateValue').textContent = '';
+  }
+
+  function eventHtml(e) {
+    const toggleable = !!(e.note || e.details);
+    const more = [
+      e.status ? `<div class="ev__status"><span class="ev__dot${e.status.ok ? '' : ' is-bad'}"></span>${esc(e.status.text)}${e.status.person ? ` • ${esc(e.status.person)}` : ''}</div>` : '',
+      e.note ? `<div class="ev__note">${esc(e.note)}</div>` : '',
+      e.details && e.expanded ? `<dl class="ev__details">${e.details.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''
+    ].join('');
+    return `<article class="ev${e.expanded ? ' is-expanded' : ''}" data-ev="${e.id}"${toggleable ? ' data-toggleable' : ''}>
+      <span class="ev__icon">${EV_ICONS[e.kind]}</span>
+      <div class="ev__top">
+        <div class="ev__main">
+          <div class="ev__title">${esc(e.title)}${e.duration ? `<span class="ev__badge">${esc(e.duration)}</span>` : ''}</div>
+          ${e.sub ? `<div class="ev__sub">${esc(e.sub)}</div>` : ''}
+        </div>
+        <div class="ev__meta">
+          ${e.user ? `<div class="ev__user">${esc(e.user)}</div>` : ''}
+          <div class="ev__date">${fmtEvStamp(e.at)}</div>
+        </div>
+        ${toggleable
+          ? `<button type="button" class="ev__chev" data-ev-toggle="${e.id}" aria-expanded="${e.expanded}" aria-label="${e.expanded ? 'Свернуть' : 'Подробнее'}">${SVG.chevron}</button>`
+          : '<span class="ev__slot"></span>'}
+      </div>
+      ${more ? `<div class="ev__more">${more}</div>` : ''}
+    </article>`;
+  }
+
+  function renderEvents() {
+    const list = EVENTS.filter(e =>
+      (!evState.group || groupOf(e.kind) === evState.group) &&
+      (!evState.date || isoDay(e.at) === evState.date));
+    $('#evList').innerHTML = list.length
+      ? list.map(eventHtml).join('')
+      : `<div class="events__empty">Событий не найдено<br><button type="button" class="link" data-ev-reset>Сбросить фильтры</button></div>`;
+  }
+
+  function toggleEvent(id) {
+    const e = EVENTS.find(x => x.id === +id);
+    if (!e) return;
+    e.expanded = !e.expanded;
+    const el = $(`[data-ev="${e.id}"]`, evRoot);
+    el.outerHTML = eventHtml(e);
+    $(`[data-ev-toggle="${e.id}"]`, evRoot)?.focus();
+  }
+
+  evRoot.addEventListener('click', e => {
+    const selBtn = e.target.closest('[data-select]');
+    if (selBtn) { toggleSelect(selBtn.closest('.select')); return; }
+    const opt = e.target.closest('.select__opt');
+    if (opt) {
+      evState.group = opt.dataset.value;
+      renderEvTypeSelect();
+      renderEvents();
+      $('[data-ev-select] [data-select]', evRoot).focus();
+      return;
+    }
+    if (e.target.closest('#evDateBtn')) {
+      const input = $('#evDate');
+      try { input.showPicker(); } catch { input.focus(); input.click(); }
+      return;
+    }
+    if (e.target.closest('#evDateClear')) {
+      evState.date = ''; $('#evDate').value = '';
+      renderEvDate(); renderEvents(); $('#evDateBtn').focus();
+      return;
+    }
+    if (e.target.closest('[data-ev-reset]')) {
+      evState.group = ''; evState.date = ''; $('#evDate').value = '';
+      renderEvTypeSelect(); renderEvDate(); renderEvents();
+      return;
+    }
+    const tgl = e.target.closest('[data-ev-toggle]');
+    if (tgl) { toggleEvent(tgl.dataset.evToggle); return; }
+    const top = e.target.closest('[data-toggleable] .ev__top');
+    if (top && !getSelection().toString()) toggleEvent(top.closest('[data-ev]').dataset.ev);
+  });
+  $('#evDate').addEventListener('change', e => {
+    evState.date = e.target.value;
+    renderEvDate();
+    renderEvents();
+  });
+
+  renderEvTypeSelect();
+  renderEvDate();
+  renderEvents();
 
   /* ---------- Список файлов слева ---------- */
   function renderFileList() {
